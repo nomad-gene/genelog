@@ -7,7 +7,7 @@ import { Link, usePathname } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
 
 const NAV_LINKS = [
-  { href: PATH.posts, label: 'Posts' },
+  { href: PATH.pages, label: 'Posts' },
   { href: PATH.series, label: 'Series' },
   { href: PATH.archive, label: 'Archive' },
   { href: PATH.about, label: 'About' },

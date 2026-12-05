@@ -2,10 +2,15 @@ import type { Category, Subcategory } from './categories';
 
 export const PATH = {
   home: '/',
-  posts: '/posts',
+  pages: '/pages',
+  page: (id: number) => `/pages/${id}`,
+  post: (year: string, month: string, slug: string) =>
+    `/${year}/${month}/${slug}`,
   series: '/series',
+  seriesDetail: (slug: string) => `/series/${slug}`,
   archive: '/archive',
   about: '/about',
+  tag: (tag: string) => `/tags/${tag}`,
   category: (category: Category) => `/category/${category}`,
   subcategory: (category: Category, subcategory: Subcategory) =>
     `/category/${category}/${subcategory}`,
