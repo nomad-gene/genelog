@@ -4,16 +4,17 @@ import { SITE_CONFIG } from '@/lib/site';
 
 export function LayoutLogo() {
   return (
-    <Link href={PATH.home} className="flex items-center gap-3">
+    <Link
+      href={PATH.home}
+      className="group flex items-center gap-2.5 text-lg font-bold tracking-tight"
+    >
       <span
         aria-hidden="true"
-        className="h-8 w-8 shrink-0 [animation:logo-spin_6s_linear_infinite] rounded-full bg-[conic-gradient(from_0deg,#818cf8,#f472b6,#fbbf24,#818cf8)] p-[2px]"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent font-mono text-sm text-white transition-transform duration-300 group-hover:-rotate-12"
       >
-        <span className="block h-full w-full rounded-full bg-white dark:bg-black" />
+        g
       </span>
-      <span className="text-lg font-extrabold tracking-tight">
-        {SITE_CONFIG.name}
-      </span>
+      {SITE_CONFIG.name}
     </Link>
   );
 }

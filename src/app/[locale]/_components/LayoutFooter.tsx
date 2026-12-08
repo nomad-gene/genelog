@@ -2,9 +2,11 @@ import { SITE_CONFIG } from '@/lib/site';
 
 export function LayoutFooter() {
   return (
-    <footer className="border-t border-zinc-200 dark:border-zinc-800">
-      <div className="mx-auto w-full max-w-5xl px-6 py-8 text-sm text-zinc-500 dark:text-zinc-500">
-        © {SITE_CONFIG.copyrightYear} {SITE_CONFIG.name}. All rights reserved.
+    <footer className="border-t border-line">
+      <div className="mx-auto flex w-full max-w-5xl flex-wrap justify-between gap-2 px-6 py-8 font-mono text-[13px] text-muted">
+        <span>
+          © {SITE_CONFIG.copyrightYear} {SITE_CONFIG.name} — log what you build.
+        </span>
       </div>
     </footer>
   );

@@ -23,7 +23,7 @@ export function LayoutNav() {
 
   return (
     <>
-      <nav className="hidden items-center gap-1 rounded-full bg-zinc-100/70 p-1 text-sm font-medium md:flex dark:bg-zinc-900/70">
+      <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
         {NAV_LINKS.map((item) => {
           const active = isActivePath(pathname, item.href);
           return (
@@ -33,8 +33,8 @@ export function LayoutNav() {
               aria-current={active}
               className={
                 active
-                  ? 'rounded-full bg-white px-3 py-1.5 text-zinc-950 shadow-sm dark:bg-zinc-800 dark:text-zinc-50'
-                  : 'rounded-full px-3 py-1.5 text-zinc-600 transition-colors hover:text-zinc-950 dark:text-zinc-400 dark:hover:text-zinc-50'
+                  ? 'rounded-lg bg-soft px-3 py-2 text-foreground'
+                  : 'rounded-lg px-3 py-2 text-muted transition-colors hover:bg-soft hover:text-foreground'
               }
             >
               {item.label}
@@ -48,7 +48,7 @@ export function LayoutNav() {
         onClick={toggle}
         aria-label="Toggle menu"
         aria-expanded={open}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-zinc-200 text-sm md:hidden dark:border-zinc-800"
+        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-sm md:hidden"
       >
         {open ? '✕' : '☰'}
       </button>
