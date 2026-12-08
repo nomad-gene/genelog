@@ -4,6 +4,11 @@ import { LayoutLogo } from './LayoutLogo';
 import { LayoutNav } from './LayoutNav';
 import { LayoutSettingsPanel } from './LayoutSettingsPanel';
 
+/**
+ * Site header
+ * Server Component
+ * @returns Header
+ */
 export function LayoutHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-background/70 backdrop-blur-lg">

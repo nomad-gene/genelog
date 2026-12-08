@@ -16,6 +16,11 @@ if (typeof window !== 'undefined') {
   };
 }
 
+/**
+ * Theme provider
+ * Client Component
+ * @returns Children wrapped in the theme context
+ */
 export function ThemeProvider({
   children,
   ...props

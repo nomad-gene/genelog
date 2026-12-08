@@ -6,6 +6,11 @@ type SectionHeadingProps = {
   link?: { href: string; label: string };
 };
 
+/**
+ * Section heading
+ * Server Component
+ * @returns Section heading
+ */
 export function SectionHeading({ title, hint, link }: SectionHeadingProps) {
   return (
     <div className="flex items-center gap-4">

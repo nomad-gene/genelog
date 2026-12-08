@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-
 import { useSettingsPanel } from '@/hooks/useSettingsPanel';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
 
@@ -65,6 +64,11 @@ const THEME_OPTIONS = [
   },
 ] as const;
 
+/**
+ * Settings panel
+ * Client Component
+ * @returns Settings button
+ */
 export function LayoutSettingsPanel() {
   const { open, toggle, close } = useSettingsPanel();
   const { mounted, theme, setTheme } = useThemeSettings();

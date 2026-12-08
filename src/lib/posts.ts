@@ -1,0 +1,177 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import matter from 'gray-matter';
+import { cache } from 'react';
+import { CATEGORY_MAP, isSubcategoryOf } from './categories';
+import type { Category, Subcategory } from './categories';
+import { PATH } from './paths';
+
+const POSTS_DIR = path.join(process.cwd(), 'content', 'posts');
+const POST_EXT = '.mdx';
+/** Korean reads at roughly 500 characters per minute. */
+const CHARS_PER_MINUTE = 500;
+
+export type PostFrontmatter = {
+  title: string;
+  /** YYYY-MM-DD */
+  date: string;
+  description: string;
+  category: Category;
+  subcategory: Subcategory;
+  tags: string[];
+  series?: string;
+  pick?: boolean;
+  thumbnail?: string;
+  draft?: boolean;
+};
+
+export type PostMeta = PostFrontmatter & {
+  year: string;
+  month: string;
+  slug: string;
+  /** e.g. `/2026/12/my-post` */
+  url: string;
+  readingMinutes: number;
+};
+
+export type Post = PostMeta & {
+  /** MDX body without frontmatter */
+  content: string;
+};
+
+function toDateString(value: unknown, file: string): string {
+  // gray-matter (js-yaml) turns unquoted dates into Date objects
+  if (value instanceof Date) return value.toISOString().slice(0, 10);
+  if (typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return value;
+  }
+  throw new Error(`[posts] ${file}: "date" must be YYYY-MM-DD`);
+}
+
+function requireString(
+  data: Record<string, unknown>,
+  key: string,
+  file: string,
+) {
+  const value = data[key];
+  if (typeof value !== 'string' || value.trim() === '') {
+    throw new Error(`[posts] ${file}: "${key}" is required`);
+  }
+  return value;
+}
+
+function parseFrontmatter(
+  data: Record<string, unknown>,
+  file: string,
+): PostFrontmatter {
+  const category = requireString(data, 'category', file);
+  if (!(category in CATEGORY_MAP)) {
+    throw new Error(
+      `[posts] ${file}: unknown category "${category}" (use ${Object.keys(CATEGORY_MAP).join(' | ')})`,
+    );
+  }
+  const subcategory = requireString(data, 'subcategory', file);
+  if (!isSubcategoryOf(category as Category, subcategory)) {
+    throw new Error(
+      `[posts] ${file}: subcategory "${subcategory}" is not under "${category}"`,
+    );
+  }
+
+  const tags = data.tags ?? [];
+  if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string')) {
+    throw new Error(`[posts] ${file}: "tags" must be a list of strings`);
+  }
+
+  return {
+    title: requireString(data, 'title', file),
+    date: toDateString(data.date, file),
+    description: requireString(data, 'description', file),
+    category: category as Category,
+    subcategory,
+    tags: tags as string[],
+    series: typeof data.series === 'string' ? data.series : undefined,
+    pick: data.pick === true,
+    thumbnail: typeof data.thumbnail === 'string' ? data.thumbnail : undefined,
+    draft: data.draft === true,
+  };
+}
+
+function estimateReadingMinutes(content: string) {
+  const chars = content.replace(/\s+/g, '').length;
+  return Math.max(1, Math.round(chars / CHARS_PER_MINUTE));
+}
+
+/** Lists `YYYY/MM/<slug>.mdx` paths relative to POSTS_DIR. */
+function listPostFiles(): string[] {
+  if (!fs.existsSync(POSTS_DIR)) return [];
+  return fs
+    .readdirSync(POSTS_DIR, { recursive: true, encoding: 'utf8' })
+    .filter((file) => file.endsWith(POST_EXT))
+    .map((file) => file.split(path.sep).join('/'));
+}
+
+function readPost(relativePath: string): Post {
+  const match = /^(\d{4})\/(\d{2})\/([a-z0-9-]+)\.mdx$/.exec(relativePath);
+  if (!match) {
+    throw new Error(
+      `[posts] ${relativePath}: must live at YYYY/MM/<kebab-case-slug>.mdx`,
+    );
+  }
+  const [, year, month, slug] = match;
+
+  const raw = fs.readFileSync(path.join(POSTS_DIR, relativePath), 'utf8');
+  const { data, content } = matter(raw);
+  const frontmatter = parseFrontmatter(data, relativePath);
+
+  if (!frontmatter.date.startsWith(`${year}-${month}`)) {
+    throw new Error(
+      `[posts] ${relativePath}: date ${frontmatter.date} does not match folder ${year}/${month}`,
+    );
+  }
+
+  return {
+    ...frontmatter,
+    year,
+    month,
+    slug,
+    url: PATH.post(year, month, slug),
+    readingMinutes: estimateReadingMinutes(content),
+    content,
+  };
+}
+
+const isVisible = (post: PostMeta) =>
+  !post.draft || process.env.NODE_ENV !== 'production';
+
+/** All posts, newest first. Drafts are shown only in development. */
+export const getAllPosts = cache((): Post[] =>
+  listPostFiles()
+    .map(readPost)
+    .filter(isVisible)
+    .toSorted(
+      (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
+    ),
+);
+
+/** Same as getAllPosts without the MDX body, for lists. */
+export const getAllPostMeta = cache((): PostMeta[] =>
+  getAllPosts().map(({ content: _content, ...meta }) => meta),
+);
+
+export const getPost = cache(
+  (year: string, month: string, slug: string): Post | undefined =>
+    getAllPosts().find(
+      (post) =>
+        post.year === year && post.month === month && post.slug === slug,
+    ),
+);
+
+/** Previous (older) and next (newer) posts around the given one. */
+export function getAdjacentPosts(post: PostMeta) {
+  const posts = getAllPostMeta();
+  const index = posts.findIndex((item) => item.url === post.url);
+  return {
+    newer: index > 0 ? posts[index - 1] : undefined,
+    older: index >= 0 ? posts[index + 1] : undefined,
+  };
+}

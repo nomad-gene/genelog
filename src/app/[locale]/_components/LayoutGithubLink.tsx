@@ -1,5 +1,10 @@
 import { SITE_CONFIG } from '@/lib/site';
 
+/**
+ * GitHub link button
+ * Server Component
+ * @returns GitHub link button
+ */
 export function LayoutGithubLink() {
   return (
     <a

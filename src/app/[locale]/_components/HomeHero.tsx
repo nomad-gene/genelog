@@ -1,10 +1,13 @@
 import Image from 'next/image';
-
 import { Link } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
-
 import { useHome } from '../_hooks/useHome';
 
+/**
+ * Home hero
+ * Server Component
+ * @returns Hero section
+ */
 export function HomeHero() {
   const { mottoLead, mottoWords, orbitText, intro, profileImage, profileAlt } =
     useHome();

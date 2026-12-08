@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
+/**
+ * Settings panel state
+ * Client Hook
+ * @returns Open state with toggle/close
+ */
 export function useSettingsPanel() {
   const [open, setOpen] = useState(false);
 

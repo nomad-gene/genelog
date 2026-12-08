@@ -1,5 +1,10 @@
 import { useHome } from '../_hooks/useHome';
 
+/**
+ * Home tag ticker
+ * Server Component
+ * @returns Tag marquee strip
+ */
 export function HomeTicker() {
   const { tickerWords } = useHome();
 

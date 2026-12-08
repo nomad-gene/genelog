@@ -1,5 +1,13 @@
+import { getAllPostMeta } from '@/lib/posts';
 import { HOME_TICKER_WORDS, SITE_CONFIG } from '@/lib/site';
 
+const HOME_RECENT_COUNT = 5;
+
+/**
+ * Home data
+ * Server Hook
+ * @returns Data for the home sections
+ */
 export function useHome() {
   const { motto, intro, profileImage, name } = SITE_CONFIG;
 
@@ -11,6 +19,8 @@ export function useHome() {
     (word) => `#${word}`,
   );
 
+  const recentPosts = getAllPostMeta().slice(0, HOME_RECENT_COUNT);
+
   return {
     mottoLead: motto.lead,
     mottoWords,
@@ -19,5 +29,6 @@ export function useHome() {
     profileImage,
     profileAlt: `${name} profile`,
     tickerWords,
+    recentPosts,
   };
 }

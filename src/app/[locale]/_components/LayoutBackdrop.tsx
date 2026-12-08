@@ -1,3 +1,8 @@
+/**
+ * Background gradient
+ * Server Component
+ * @returns Decorative background layer
+ */
 export function LayoutBackdrop() {
   return (
     <div

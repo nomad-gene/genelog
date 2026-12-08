@@ -4,10 +4,8 @@ import { getMessages, setRequestLocale } from 'next-intl/server';
 import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from 'next/font/google';
 import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
-
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { routing } from '@/i18n/routing';
-
 import { LayoutBackdrop } from './_components/LayoutBackdrop';
 import { LayoutFooter } from './_components/LayoutFooter';
 import { LayoutHeader } from './_components/LayoutHeader';
@@ -34,6 +32,11 @@ export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));
 }
 
+/**
+ * Locale root layout
+ * Server Component
+ * @returns Localized html document
+ */
 export default async function LocaleLayout({
   children,
   params,

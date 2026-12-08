@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
 import { Link } from '@/i18n/navigation';
 
@@ -12,6 +11,11 @@ const LOCALE_LABEL: Record<string, string> = {
   en: 'EN',
 };
 
+/**
+ * Language switcher
+ * Client Component
+ * @returns Language switch button
+ */
 export function LayoutLocaleSwitcher() {
   const { activeLocale, locales, pathname, open, toggle, close } =
     useLocaleSwitcher();

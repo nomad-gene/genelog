@@ -1,7 +1,6 @@
 'use client';
 
 import { createPortal } from 'react-dom';
-
 import { useMobileMenu } from '@/hooks/useMobileMenu';
 import { Link, usePathname } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
@@ -17,6 +16,11 @@ function isActivePath(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+/**
+ * Main navigation
+ * Client Component
+ * @returns Navigation menu
+ */
 export function LayoutNav() {
   const { open, toggle, close } = useMobileMenu();
   const pathname = usePathname();

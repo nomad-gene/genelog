@@ -2,6 +2,11 @@ import { Link } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
 import { SITE_CONFIG } from '@/lib/site';
 
+/**
+ * Site logo
+ * Server Component
+ * @returns Logo link
+ */
 export function LayoutLogo() {
   return (
     <Link

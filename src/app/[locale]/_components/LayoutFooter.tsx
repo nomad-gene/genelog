@@ -1,5 +1,10 @@
 import { SITE_CONFIG } from '@/lib/site';
 
+/**
+ * Site footer
+ * Server Component
+ * @returns Footer
+ */
 export function LayoutFooter() {
   return (
     <footer className="border-t border-line">
