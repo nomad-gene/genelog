@@ -6,6 +6,9 @@
   "printWidth": 80,
   "tabWidth": 2,
   "sortPackageJson": false,
+  "sortImports": {
+    "newlinesBetween": false
+  },
   "sortTailwindcss": {
     "stylesheet": "./src/app/[locale]/globals.css"
   },

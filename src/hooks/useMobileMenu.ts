@@ -2,6 +2,11 @@
 
 import { useEffect, useState } from 'react';
 
+/**
+ * Mobile menu state
+ * Client Hook
+ * @returns Open state with toggle/close
+ */
 export function useMobileMenu() {
   const [open, setOpen] = useState(false);
 

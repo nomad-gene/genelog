@@ -1,0 +1,43 @@
+---
+title: ESLint를 버리고 oxlint로 갈아탔다
+date: 2026-12-05
+description: TypeScript 7을 쓰고 싶었을 뿐인데 린터부터 바꾸게 됐다.
+category: dev
+subcategory: framework
+tags: [oxlint, typescript, tooling]
+series: 블로그 만들기
+---
+
+시작은 단순했다. 새 프로젝트니까 TypeScript 7을 써보자. 그런데 설치하자마자 typescript-eslint가 아직 7을 지원하지 않는다는 걸 알았다.
+
+기다릴까 하다가 그냥 oxlint로 넘어갔다. 어차피 언젠가 한 번은 해볼 생각이었다.
+
+## 바꾼 것
+
+ESLint 설정 파일을 지우고 `.oxlintrc.json` 하나만 남겼다. 포매터도 Prettier 대신 oxfmt로 바꿨다.
+
+```json title=".oxlintrc.json"
+{
+  "plugins": ["typescript", "react", "nextjs", "jsx-a11y"],
+  "categories": {
+    "correctness": "error",
+    "suspicious": "warn"
+  }
+}
+```
+
+```bash
+pnpm lint
+pnpm format
+```
+
+## 써보니
+
+솔직히 제일 먼저 느낀 건 빠르다는 거다. 저장하고 결과 나오는 걸 기다릴 틈이 없다. 규칙 수는 ESLint보다 적지만 내가 실제로 켜두던 건 거의 다 있었다.
+
+아쉬운 점도 있다. Tailwind 클래스 정렬은 oxfmt 설정에서 따로 잡아줘야 했고, 처음엔 그걸 몰라서 한참 헤맸다.
+
+1. 안 되는 게 있으면 일단 문서부터 보자
+2. 그래도 안 되면 그때 이슈를 찾자
+
+당연한 얘긴데 매번 반대로 한다.

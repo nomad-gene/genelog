@@ -5,9 +5,14 @@ import { useSyncExternalStore } from 'react';
 
 const subscribe = () => () => {};
 
+/**
+ * Theme settings
+ * Client Hook
+ * @returns mounted, theme, setTheme
+ */
 export function useThemeSettings() {
   const { theme, setTheme } = useTheme();
-  // 서버 렌더링/하이드레이션 중에는 false, 클라이언트에서는 true
+  // false during SSR/hydration, true on the client
   const mounted = useSyncExternalStore(
     subscribe,
     () => true,
