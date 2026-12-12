@@ -25,3 +25,6 @@ export const HOME_TICKER_WORDS = [
   'diary',
   'oxlint',
 ] as const;
+
+/** Posts per page on the /pages list. */
+export const POSTS_PER_PAGE = 10;
