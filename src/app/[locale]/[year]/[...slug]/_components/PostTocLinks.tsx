@@ -1,6 +1,6 @@
 'use client';
 
-import type { TocItem } from '@/lib/toc';
+import type { TocItem } from '@/lib/mdx';
 import { usePostToc } from '../_hooks/usePostToc';
 
 type PostTocLinksProps = {

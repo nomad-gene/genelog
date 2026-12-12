@@ -1,8 +1,25 @@
-import type { MDXRemoteProps } from 'next-mdx-remote/rsc';
+import { compileMDX } from 'next-mdx-remote/rsc';
+import { cache } from 'react';
 import { rehypePrettyCode } from 'rehype-pretty-code';
 import type { Options as PrettyCodeOptions } from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
+import { mdxComponents } from '@/components/post/MdxComponents';
+
+export type TocItem = {
+  id: string;
+  text: string;
+  depth: 2 | 3;
+};
+
+// Minimal hast shapes; only what the TOC collector reads
+type HastNode = {
+  type: string;
+  tagName?: string;
+  value?: string;
+  properties?: { id?: unknown };
+  children?: HastNode[];
+};
 
 const prettyCodeOptions: PrettyCodeOptions = {
   // Both themes are emitted as CSS variables; the code block picks one per color mode
@@ -11,10 +28,55 @@ const prettyCodeOptions: PrettyCodeOptions = {
   defaultLang: { block: 'plaintext' },
 };
 
-/** Shared MDX compile options for post bodies. */
-export const MDX_OPTIONS: MDXRemoteProps['options'] = {
-  mdxOptions: {
-    remarkPlugins: [remarkGfm],
-    rehypePlugins: [rehypeSlug, [rehypePrettyCode, prettyCodeOptions]],
-  },
-};
+/** Plain text of a hast node, like hast-util-to-string. */
+function toText(node: HastNode): string {
+  if (node.type === 'text') return node.value ?? '';
+  return (node.children ?? []).map(toText).join('');
+}
+
+/**
+ * Rehype plugin that records the h2/h3 ids rehype-slug assigned,
+ * so the TOC always matches the rendered headings.
+ */
+function rehypeCollectToc(toc: TocItem[]) {
+  return () => (tree: HastNode) => {
+    const walk = (node: HastNode) => {
+      if (node.type === 'element') {
+        const id = node.properties?.id;
+        if (
+          (node.tagName === 'h2' || node.tagName === 'h3') &&
+          typeof id === 'string'
+        ) {
+          toc.push({
+            id,
+            text: toText(node).trim(),
+            depth: node.tagName === 'h2' ? 2 : 3,
+          });
+          return;
+        }
+      }
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
+/** Compiles a post body once per request and returns the rendered content with its TOC. */
+export const compilePost = cache(async (source: string) => {
+  const toc: TocItem[] = [];
+  const { content } = await compileMDX({
+    source,
+    components: mdxComponents,
+    options: {
+      mdxOptions: {
+        remarkPlugins: [remarkGfm],
+        rehypePlugins: [
+          rehypeSlug,
+          rehypeCollectToc(toc),
+          [rehypePrettyCode, prettyCodeOptions],
+        ],
+      },
+    },
+  });
+  return { content, toc };
+});

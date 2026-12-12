@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { compilePost } from '@/lib/mdx';
 import { PATH } from '@/lib/paths';
 import {
   getAdjacentPosts,
@@ -7,7 +8,6 @@ import {
   getPost,
   getSeriesPosts,
 } from '@/lib/posts';
-import { extractToc } from '@/lib/toc';
 
 /** `slug` is the catch-all part after the year: [month, postSlug]. */
 function findPost(year: string, slug: string[]) {
@@ -44,20 +44,18 @@ export function getPostMetadata(year: string, slug: string[]): Metadata {
 /**
  * Post detail data
  * Server Hook
- * @returns The post with its TOC, neighbours, series and link targets (404 if missing)
+ * @returns The post with its neighbours, series and link targets (404 if missing)
  */
 export function usePost(year: string, slug: string[]) {
   const post = findPost(year, slug);
   if (!post) notFound();
 
-  const toc = extractToc(post.content);
   const { newer, older } = getAdjacentPosts(post);
   const seriesPosts = post.series ? getSeriesPosts(post.series) : [];
   const seriesIndex = seriesPosts.findIndex((item) => item.url === post.url);
 
   return {
     post,
-    toc,
     newer,
     older,
     seriesPosts,
@@ -66,4 +64,11 @@ export function usePost(year: string, slug: string[]) {
     subcategoryHref: PATH.subcategory(post.category, post.subcategory),
     tagHref: PATH.tag,
   };
+}
+
+/** Compiled post body and the TOC built from its real heading ids (404 if missing). */
+export async function getPostContent(year: string, slug: string[]) {
+  const post = findPost(year, slug);
+  if (!post) notFound();
+  return compilePost(post.content);
 }

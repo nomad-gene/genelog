@@ -1,4 +1,4 @@
-import { usePost } from '../_hooks/usePost';
+import { getPostContent } from '../_hooks/usePost';
 import { PostTocLinks } from './PostTocLinks';
 
 type PostTocProps = {
@@ -13,8 +13,8 @@ type PostTocProps = {
  * Server Component
  * @returns Collapsible TOC on small screens or a sticky sidebar on large ones
  */
-export function PostToc({ year, slug, variant }: PostTocProps) {
-  const { toc } = usePost(year, slug);
+export async function PostToc({ year, slug, variant }: PostTocProps) {
+  const { toc } = await getPostContent(year, slug);
   if (toc.length === 0) return null;
 
   if (variant === 'inline') {
