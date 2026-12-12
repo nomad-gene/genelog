@@ -175,3 +175,10 @@ export function getAdjacentPosts(post: PostMeta) {
     older: index >= 0 ? posts[index + 1] : undefined,
   };
 }
+
+/** Posts in the same series, oldest first (part 1 → part N). */
+export function getSeriesPosts(series: string): PostMeta[] {
+  return getAllPostMeta()
+    .filter((post) => post.series === series)
+    .toReversed();
+}

@@ -1,8 +1,7 @@
 import type { Metadata } from 'next';
-import { hasLocale, NextIntlClientProvider } from 'next-intl';
-import { getMessages, setRequestLocale } from 'next-intl/server';
+import { NextIntlClientProvider } from 'next-intl';
+import { getLocale, getMessages } from 'next-intl/server';
 import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from 'next/font/google';
-import { notFound } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { routing } from '@/i18n/routing';
@@ -39,18 +38,11 @@ export function generateStaticParams() {
  */
 export default async function LocaleLayout({
   children,
-  params,
 }: {
   children: ReactNode;
-  params: Promise<{ locale: string }>;
 }) {
-  const { locale } = await params;
-
-  if (!hasLocale(routing.locales, locale)) {
-    notFound();
-  }
-
-  setRequestLocale(locale);
+  // Unknown locales are rejected in src/i18n/request.ts
+  const locale = await getLocale();
   const messages = await getMessages();
 
   return (

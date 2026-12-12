@@ -1,0 +1,32 @@
+import { PostBody } from './PostBody';
+import { PostHeader } from './PostHeader';
+import { PostNav } from './PostNav';
+import { PostSeries } from './PostSeries';
+import { PostToc } from './PostToc';
+
+type ParentViewComponentProps = {
+  year: string;
+  slug: string[];
+};
+
+/**
+ * Post detail view
+ * Server Component
+ * @returns Header, series box, body, prev/next and the sticky TOC
+ */
+export function ParentViewComponent({ year, slug }: ParentViewComponentProps) {
+  return (
+    <article className="mx-auto w-full max-w-5xl flex-1 px-6 pt-16 pb-24">
+      <PostHeader year={year} slug={slug} />
+      <div className="mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-14">
+        <div className="max-w-[46rem] min-w-0">
+          <PostToc year={year} slug={slug} variant="inline" />
+          <PostSeries year={year} slug={slug} />
+          <PostBody year={year} slug={slug} />
+          <PostNav year={year} slug={slug} />
+        </div>
+        <PostToc year={year} slug={slug} variant="sidebar" />
+      </div>
+    </article>
+  );
+}
