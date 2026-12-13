@@ -182,3 +182,48 @@ export function getSeriesPosts(series: string): PostMeta[] {
     .filter((post) => post.series === series)
     .toReversed();
 }
+
+export type SeriesSummary = {
+  name: string;
+  /** URL segment for /series/[slug] */
+  slug: string;
+  count: number;
+  /** Date of the newest post in the series */
+  updated: string;
+};
+
+/** URL-safe series slug: lowercase, spaces → dashes (Korean is kept as is). */
+export function toSeriesSlug(name: string) {
+  return name.trim().toLowerCase().replace(/\s+/g, '-');
+}
+
+/** Every series with its post count, most recently updated first. */
+export const getAllSeries = cache((): SeriesSummary[] => {
+  const map = new Map<string, SeriesSummary>();
+  // Posts are newest first, so the first hit of each series is its latest post
+  for (const post of getAllPostMeta()) {
+    if (!post.series) continue;
+    const entry = map.get(post.series);
+    if (entry) entry.count += 1;
+    else {
+      map.set(post.series, {
+        name: post.series,
+        slug: toSeriesSlug(post.series),
+        count: 1,
+        updated: post.date,
+      });
+    }
+  }
+  return [...map.values()];
+});
+
+/** Every tag with its post count, most used first. */
+export const getAllTags = cache((): { tag: string; count: number }[] => {
+  const counts = new Map<string, number>();
+  for (const post of getAllPostMeta()) {
+    for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  }
+  return [...counts]
+    .map(([tag, count]) => ({ tag, count }))
+    .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+});

@@ -1,5 +1,8 @@
 import { HomeHero } from './HomeHero';
+import { HomeLatest } from './HomeLatest';
+import { HomePicks } from './HomePicks';
 import { HomeRecent } from './HomeRecent';
+import { HomeSeries } from './HomeSeries';
 import { HomeTicker } from './HomeTicker';
 
 /**
@@ -12,7 +15,10 @@ export function ParentViewComponent() {
     <div className="mx-auto w-full max-w-5xl flex-1 px-6 py-24">
       <HomeHero />
       <HomeTicker />
+      <HomeLatest />
+      <HomePicks />
       <HomeRecent />
+      <HomeSeries />
     </div>
   );
 }
