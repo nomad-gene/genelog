@@ -214,6 +214,18 @@ export const getAllSeries = cache((): SeriesSummary[] => {
       });
     }
   }
+  // Names that differ only by case/spacing would share one URL; fail the build instead
+  const bySlug = new Map<string, string>();
+  for (const { name, slug } of map.values()) {
+    const other = bySlug.get(slug);
+    if (other) {
+      throw new Error(
+        `[posts] series "${name}" and "${other}" map to the same slug "${slug}"; use one spelling`,
+      );
+    }
+    bySlug.set(slug, name);
+  }
+
   return [...map.values()];
 });
 
