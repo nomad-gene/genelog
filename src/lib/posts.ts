@@ -91,9 +91,20 @@ function parseFrontmatter(
     tags: tags as string[],
     series: typeof data.series === 'string' ? data.series : undefined,
     pick: data.pick === true,
-    thumbnail: typeof data.thumbnail === 'string' ? data.thumbnail : undefined,
+    thumbnail: parseThumbnail(data.thumbnail, file),
     draft: data.draft === true,
   };
+}
+
+/** Thumbnails are files under /public, so the path must start with "/". */
+function parseThumbnail(value: unknown, file: string) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !value.startsWith('/')) {
+    throw new Error(
+      `[posts] ${file}: "thumbnail" must be a path under /public, e.g. /images/posts/foo.webp`,
+    );
+  }
+  return value;
 }
 
 function estimateReadingMinutes(content: string) {
@@ -192,9 +203,12 @@ export type SeriesSummary = {
   updated: string;
 };
 
-/** URL-safe series slug: lowercase, spaces → dashes (Korean is kept as is). */
+/** URL-safe series slug: letters and digits only (Korean kept), everything else → "-". */
 export function toSeriesSlug(name: string) {
-  return name.trim().toLowerCase().replace(/\s+/g, '-');
+  return name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
 }
 
 /** Every series with its post count, most recently updated first. */
@@ -217,6 +231,11 @@ export const getAllSeries = cache((): SeriesSummary[] => {
   // Names that differ only by case/spacing would share one URL; fail the build instead
   const bySlug = new Map<string, string>();
   for (const { name, slug } of map.values()) {
+    if (!slug) {
+      throw new Error(
+        `[posts] series "${name}" needs at least one letter or digit`,
+      );
+    }
     const other = bySlug.get(slug);
     if (other) {
       throw new Error(
@@ -233,7 +252,10 @@ export const getAllSeries = cache((): SeriesSummary[] => {
 export const getAllTags = cache((): { tag: string; count: number }[] => {
   const counts = new Map<string, number>();
   for (const post of getAllPostMeta()) {
-    for (const tag of post.tags) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    // A tag repeated within one post still counts once
+    for (const tag of new Set(post.tags)) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
   }
   return [...counts]
     .map(([tag, count]) => ({ tag, count }))
