@@ -11,7 +11,7 @@ const ITEM =
 /**
  * Page number navigation
  * Server Component
- * @returns Prev / page numbers / next links (hidden when there is one page)
+ * @returns Prev / page numbers / next links; "3 / 10" on small screens (hidden when there is one page)
  */
 export function PostsPagination({ page }: PostsPaginationProps) {
   const { totalPages, pageLinks, prevHref, nextHref } = usePosts(page);
@@ -20,7 +20,7 @@ export function PostsPagination({ page }: PostsPaginationProps) {
   return (
     <nav
       aria-label="Pagination"
-      className="mt-12 flex items-center justify-center gap-1"
+      className="mt-12 flex flex-wrap items-center justify-center gap-1"
     >
       {prevHref ? (
         <Link
@@ -35,30 +35,38 @@ export function PostsPagination({ page }: PostsPaginationProps) {
         </span>
       )}
 
-      {pageLinks.map((link) =>
-        link.type === 'gap' ? (
-          <span
-            key={link.key}
-            aria-hidden="true"
-            className={`${ITEM} text-muted`}
-          >
-            …
-          </span>
-        ) : (
-          <Link
-            key={link.page}
-            href={link.href}
-            aria-current={link.current ? 'page' : undefined}
-            className={`${ITEM} ${
-              link.current
-                ? 'bg-accent font-semibold text-white'
-                : 'text-muted hover:bg-soft hover:text-foreground'
-            }`}
-          >
-            {link.page}
-          </Link>
-        ),
-      )}
+      {/* Small screens: compact "3 / 10" so the row never overflows */}
+      <span className="px-3 font-mono text-sm text-muted sm:hidden">
+        <span className="font-semibold text-foreground">{page}</span> /{' '}
+        {totalPages}
+      </span>
+
+      <div className="flex items-center gap-1 max-sm:hidden">
+        {pageLinks.map((link) =>
+          link.type === 'gap' ? (
+            <span
+              key={link.key}
+              aria-hidden="true"
+              className={`${ITEM} text-muted`}
+            >
+              …
+            </span>
+          ) : (
+            <Link
+              key={link.page}
+              href={link.href}
+              aria-current={link.current ? 'page' : undefined}
+              className={`${ITEM} ${
+                link.current
+                  ? 'bg-accent font-semibold text-white'
+                  : 'text-muted hover:bg-soft hover:text-foreground'
+              }`}
+            >
+              {link.page}
+            </Link>
+          ),
+        )}
+      </div>
 
       {nextHref ? (
         <Link
