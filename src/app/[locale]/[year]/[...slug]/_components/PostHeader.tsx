@@ -18,20 +18,20 @@ export function PostHeader({ year, slug }: PostHeaderProps) {
     <header className="max-w-[46rem] animate-rise">
       <nav
         aria-label="Category"
-        className="flex items-center gap-2 font-mono text-[13px] text-muted"
+        className="flex items-center gap-2 text-[13px] font-medium text-muted"
       >
         <Link
           href={categoryHref}
           className="transition-colors hover:text-accent"
         >
-          {post.category}
+          {post.categoryLabel}
         </Link>
         <span aria-hidden="true">/</span>
         <Link
           href={subcategoryHref}
           className="text-accent transition-opacity hover:opacity-75"
         >
-          {post.subcategory}
+          {post.subcategoryLabel}
         </Link>
       </nav>
 

@@ -1,0 +1,27 @@
+import { useCategory } from '../_hooks/useCategory';
+
+type CategoryHeaderProps = {
+  category: string;
+  subcategory?: string;
+};
+
+/**
+ * Category page header
+ * Server Component
+ * @returns Category title with its post count
+ */
+export function CategoryHeader({ category, subcategory }: CategoryHeaderProps) {
+  const { title, posts } = useCategory(category, subcategory);
+
+  return (
+    <header className="animate-rise">
+      <p className="font-mono text-xs tracking-wide text-muted uppercase">
+        Category
+      </p>
+      <h1 className="mt-3 text-[34px] font-bold tracking-[-0.03em] sm:text-[42px]">
+        {title}
+      </h1>
+      <p className="mt-3 font-mono text-sm text-muted">{posts.length}개의 글</p>
+    </header>
+  );
+}
