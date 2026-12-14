@@ -17,8 +17,12 @@ const POSTS_DIR = path.join(process.cwd(), 'content', 'posts');
 const POST_EXT = '.mdx';
 /** Korean reads at roughly 500 characters per minute. */
 const CHARS_PER_MINUTE = 500;
-/** Lowercase letters (Korean/Japanese included), digits and dashes. */
-const TAG_PATTERN = /^[\p{Ll}\p{Lo}\p{N}]+(?:-[\p{Ll}\p{Lo}\p{N}]+)*$/u;
+/**
+ * Lowercase letters (Korean/Japanese included), digits and dashes.
+ * Lm/M cover modifier letters and marks such as the Japanese "ー".
+ */
+const TAG_PATTERN =
+  /^[\p{Ll}\p{Lo}\p{Lm}\p{M}\p{N}]+(?:-[\p{Ll}\p{Lo}\p{Lm}\p{M}\p{N}]+)*$/u;
 
 export type PostFrontmatter = {
   title: string;
