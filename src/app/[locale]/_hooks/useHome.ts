@@ -15,7 +15,7 @@ const HOME_TICKER_COUNT = 16;
 
 /** "dev/framework" style label for a post's category. */
 const categoryLabel = (post: PostMeta) =>
-  `${post.category}/${post.subcategory}`;
+  `${post.categoryLabel} / ${post.subcategoryLabel}`;
 
 /**
  * Home data

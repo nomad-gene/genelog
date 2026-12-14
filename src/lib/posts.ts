@@ -2,7 +2,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { cache } from 'react';
-import { CATEGORY_MAP, isSubcategoryOf } from './categories';
+import {
+  CATEGORIES,
+  getCategoryLabel,
+  getSubcategories,
+  getSubcategoryLabel,
+  isCategory,
+  isSubcategoryOf,
+} from './categories';
 import type { Category, Subcategory } from './categories';
 import { PATH } from './paths';
 
@@ -31,6 +38,9 @@ export type PostMeta = PostFrontmatter & {
   slug: string;
   /** e.g. `/2026/12/my-post` */
   url: string;
+  /** Display labels, e.g. 개발 / 프레임워크 */
+  categoryLabel: string;
+  subcategoryLabel: string;
   readingMinutes: number;
 };
 
@@ -65,15 +75,15 @@ function parseFrontmatter(
   file: string,
 ): PostFrontmatter {
   const category = requireString(data, 'category', file);
-  if (!(category in CATEGORY_MAP)) {
+  if (!isCategory(category)) {
     throw new Error(
-      `[posts] ${file}: unknown category "${category}" (use ${Object.keys(CATEGORY_MAP).join(' | ')})`,
+      `[posts] ${file}: unknown category "${category}" (use ${CATEGORIES.join(' | ')})`,
     );
   }
   const subcategory = requireString(data, 'subcategory', file);
-  if (!isSubcategoryOf(category as Category, subcategory)) {
+  if (!isSubcategoryOf(category, subcategory)) {
     throw new Error(
-      `[posts] ${file}: subcategory "${subcategory}" is not under "${category}"`,
+      `[posts] ${file}: subcategory "${subcategory}" is not under "${category}" (use ${getSubcategories(category).join(' | ')})`,
     );
   }
 
@@ -86,7 +96,7 @@ function parseFrontmatter(
     title: requireString(data, 'title', file),
     date: toDateString(data.date, file),
     description: requireString(data, 'description', file),
-    category: category as Category,
+    category,
     subcategory,
     tags: tags as string[],
     series: typeof data.series === 'string' ? data.series : undefined,
@@ -146,6 +156,11 @@ function readPost(relativePath: string): Post {
     month,
     slug,
     url: PATH.post(year, month, slug),
+    categoryLabel: getCategoryLabel(frontmatter.category),
+    subcategoryLabel: getSubcategoryLabel(
+      frontmatter.category,
+      frontmatter.subcategory,
+    ),
     readingMinutes: estimateReadingMinutes(content),
     content,
   };

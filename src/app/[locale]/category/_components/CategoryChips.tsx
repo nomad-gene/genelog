@@ -1,0 +1,39 @@
+import { Link } from '@/i18n/navigation';
+import { useCategory } from '../_hooks/useCategory';
+
+type CategoryChipsProps = {
+  category: string;
+  subcategory?: string;
+};
+
+/**
+ * Subcategory chips
+ * Server Component
+ * @returns All + subcategory links with counts; empty ones are dimmed
+ */
+export function CategoryChips({ category, subcategory }: CategoryChipsProps) {
+  const { chips } = useCategory(category, subcategory);
+
+  return (
+    <ul className="mt-5 flex animate-rise flex-wrap gap-2 [animation-delay:120ms]">
+      {chips.map((chip) => (
+        <li key={chip.key}>
+          <Link
+            href={chip.href}
+            aria-current={chip.active ? 'page' : undefined}
+            className={`flex items-baseline gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
+              chip.active
+                ? 'border-accent bg-accent/10 font-semibold text-accent'
+                : chip.count === 0
+                  ? 'border-line text-muted/60 hover:text-muted'
+                  : 'border-line text-muted hover:border-accent/40 hover:text-foreground'
+            }`}
+          >
+            {chip.label}
+            <span className="font-mono text-xs opacity-70">{chip.count}</span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}

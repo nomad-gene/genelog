@@ -18,7 +18,7 @@ export function PostsList({ page }: PostsListProps) {
   }
 
   return (
-    <div className="mt-8 animate-rise border-t border-line [animation-delay:120ms]">
+    <div className="mt-2 animate-rise [animation-delay:120ms]">
       {posts.map((post) => (
         <PostRow key={post.url} post={post} />
       ))}
