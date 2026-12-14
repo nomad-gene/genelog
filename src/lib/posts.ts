@@ -91,9 +91,20 @@ function parseFrontmatter(
     tags: tags as string[],
     series: typeof data.series === 'string' ? data.series : undefined,
     pick: data.pick === true,
-    thumbnail: typeof data.thumbnail === 'string' ? data.thumbnail : undefined,
+    thumbnail: parseThumbnail(data.thumbnail, file),
     draft: data.draft === true,
   };
+}
+
+/** Thumbnails are files under /public, so the path must start with "/". */
+function parseThumbnail(value: unknown, file: string) {
+  if (value === undefined) return undefined;
+  if (typeof value !== 'string' || !value.startsWith('/')) {
+    throw new Error(
+      `[posts] ${file}: "thumbnail" must be a path under /public, e.g. /images/posts/foo.webp`,
+    );
+  }
+  return value;
 }
 
 function estimateReadingMinutes(content: string) {
@@ -182,3 +193,71 @@ export function getSeriesPosts(series: string): PostMeta[] {
     .filter((post) => post.series === series)
     .toReversed();
 }
+
+export type SeriesSummary = {
+  name: string;
+  /** URL segment for /series/[slug] */
+  slug: string;
+  count: number;
+  /** Date of the newest post in the series */
+  updated: string;
+};
+
+/** URL-safe series slug: letters and digits only (Korean kept), everything else → "-". */
+export function toSeriesSlug(name: string) {
+  return name
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/** Every series with its post count, most recently updated first. */
+export const getAllSeries = cache((): SeriesSummary[] => {
+  const map = new Map<string, SeriesSummary>();
+  // Posts are newest first, so the first hit of each series is its latest post
+  for (const post of getAllPostMeta()) {
+    if (!post.series) continue;
+    const entry = map.get(post.series);
+    if (entry) entry.count += 1;
+    else {
+      map.set(post.series, {
+        name: post.series,
+        slug: toSeriesSlug(post.series),
+        count: 1,
+        updated: post.date,
+      });
+    }
+  }
+  // Names that differ only by case/spacing would share one URL; fail the build instead
+  const bySlug = new Map<string, string>();
+  for (const { name, slug } of map.values()) {
+    if (!slug) {
+      throw new Error(
+        `[posts] series "${name}" needs at least one letter or digit`,
+      );
+    }
+    const other = bySlug.get(slug);
+    if (other) {
+      throw new Error(
+        `[posts] series "${name}" and "${other}" map to the same slug "${slug}"; use one spelling`,
+      );
+    }
+    bySlug.set(slug, name);
+  }
+
+  return [...map.values()];
+});
+
+/** Every tag with its post count, most used first. */
+export const getAllTags = cache((): { tag: string; count: number }[] => {
+  const counts = new Map<string, number>();
+  for (const post of getAllPostMeta()) {
+    // A tag repeated within one post still counts once
+    for (const tag of new Set(post.tags)) {
+      counts.set(tag, (counts.get(tag) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .map(([tag, count]) => ({ tag, count }))
+    .toSorted((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+});

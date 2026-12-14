@@ -12,7 +12,7 @@ export function HomeRecent() {
   const { recentPosts } = useHome();
 
   return (
-    <section className="mt-18 animate-rise [animation-delay:550ms]">
+    <section className="mt-18 animate-rise [animation-delay:750ms]">
       <SectionHeading
         title="Recent"
         link={{ href: PATH.pages, label: 'all posts →' }}
