@@ -3,12 +3,12 @@ import { notFound } from 'next/navigation';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta, getAllTags } from '@/lib/posts';
 
-/** Route params may arrive percent-encoded for non-ASCII tags (e.g. 일본). */
+/** Route params may arrive percent-encoded and in any Unicode form; match stored NFC tags. */
 function decodeTag(tag: string) {
   try {
-    return decodeURIComponent(tag);
+    return decodeURIComponent(tag).normalize('NFC');
   } catch {
-    return tag;
+    return tag.normalize('NFC');
   }
 }
 

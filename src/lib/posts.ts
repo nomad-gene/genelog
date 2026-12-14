@@ -93,12 +93,17 @@ function parseFrontmatter(
     );
   }
 
-  const tags = data.tags ?? [];
-  if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string')) {
+  const rawTags = data.tags ?? [];
+  if (
+    !Array.isArray(rawTags) ||
+    rawTags.some((tag) => typeof tag !== 'string')
+  ) {
     throw new Error(`[posts] ${file}: "tags" must be a list of strings`);
   }
+  // NFC so composed and decomposed forms (e.g. が vs か+゛) are the same tag
+  const tags = (rawTags as string[]).map((tag) => tag.normalize('NFC'));
   // Tags become URLs (/tags/<tag>), so keep them to lowercase letters, digits and "-"
-  const badTag = tags.find((tag: string) => !TAG_PATTERN.test(tag));
+  const badTag = tags.find((tag) => !TAG_PATTERN.test(tag));
   if (badTag !== undefined) {
     throw new Error(
       `[posts] ${file}: tag "${badTag}" must be lowercase letters, digits or "-" (e.g. next-js)`,
@@ -111,8 +116,11 @@ function parseFrontmatter(
     description: requireString(data, 'description', file),
     category,
     subcategory,
-    tags: tags as string[],
-    series: typeof data.series === 'string' ? data.series : undefined,
+    tags,
+    series:
+      typeof data.series === 'string'
+        ? data.series.normalize('NFC')
+        : undefined,
     pick: data.pick === true,
     thumbnail: parseThumbnail(data.thumbnail, file),
     draft: data.draft === true,
