@@ -6,12 +6,12 @@ import { getAllPostMeta } from '@/lib/posts';
 /**
  * Top-level category tabs
  * Server Hook
- * @returns "All" plus one tab per category, with post counts and the active one marked
+ * @returns "All" plus one tab per category (post counts, active marked) and the tag index link
  */
 export function useCategoryTabs(active?: Category) {
   const posts = getAllPostMeta();
 
-  return [
+  const tabs = [
     {
       key: 'all',
       label: '전체',
@@ -27,4 +27,6 @@ export function useCategoryTabs(active?: Category) {
       active: active === category,
     })),
   ];
+
+  return { tabs, tagsHref: PATH.tags };
 }

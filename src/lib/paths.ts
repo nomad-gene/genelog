@@ -10,6 +10,7 @@ export const PATH = {
   seriesDetail: (slug: string) => `/series/${slug}`,
   archive: '/archive',
   about: '/about',
+  tags: '/tags',
   tag: (tag: string) => `/tags/${tag}`,
   category: (category: Category) => `/category/${category}`,
   subcategory: (category: Category, subcategory: Subcategory) =>

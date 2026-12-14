@@ -17,6 +17,12 @@ const POSTS_DIR = path.join(process.cwd(), 'content', 'posts');
 const POST_EXT = '.mdx';
 /** Korean reads at roughly 500 characters per minute. */
 const CHARS_PER_MINUTE = 500;
+/**
+ * Lowercase letters (Korean/Japanese included), digits and dashes.
+ * Lm/M cover modifier letters and marks such as the Japanese "ー".
+ */
+const TAG_PATTERN =
+  /^[\p{Ll}\p{Lo}\p{Lm}\p{M}\p{N}]+(?:-[\p{Ll}\p{Lo}\p{Lm}\p{M}\p{N}]+)*$/u;
 
 export type PostFrontmatter = {
   title: string;
@@ -87,9 +93,21 @@ function parseFrontmatter(
     );
   }
 
-  const tags = data.tags ?? [];
-  if (!Array.isArray(tags) || tags.some((tag) => typeof tag !== 'string')) {
+  const rawTags = data.tags ?? [];
+  if (
+    !Array.isArray(rawTags) ||
+    rawTags.some((tag) => typeof tag !== 'string')
+  ) {
     throw new Error(`[posts] ${file}: "tags" must be a list of strings`);
+  }
+  // NFC so composed and decomposed forms (e.g. が vs か+゛) are the same tag
+  const tags = (rawTags as string[]).map((tag) => tag.normalize('NFC'));
+  // Tags become URLs (/tags/<tag>), so keep them to lowercase letters, digits and "-"
+  const badTag = tags.find((tag) => !TAG_PATTERN.test(tag));
+  if (badTag !== undefined) {
+    throw new Error(
+      `[posts] ${file}: tag "${badTag}" must be lowercase letters, digits or "-" (e.g. next-js)`,
+    );
   }
 
   return {
@@ -98,8 +116,11 @@ function parseFrontmatter(
     description: requireString(data, 'description', file),
     category,
     subcategory,
-    tags: tags as string[],
-    series: typeof data.series === 'string' ? data.series : undefined,
+    tags,
+    series:
+      typeof data.series === 'string'
+        ? data.series.normalize('NFC')
+        : undefined,
     pick: data.pick === true,
     thumbnail: parseThumbnail(data.thumbnail, file),
     draft: data.draft === true,
