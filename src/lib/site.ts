@@ -2,7 +2,7 @@ export const SITE_CONFIG = {
   name: 'genelog',
   githubUrl: '#',
   copyrightYear: new Date().getFullYear(),
-  profileImage: '/finn02.jpeg',
+  profileImage: '/images/profile.svg',
   motto: {
     lead: 'Log what you',
     words: ['build.', 'break.', 'learn.'],
