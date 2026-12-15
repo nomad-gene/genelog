@@ -12,7 +12,7 @@ type PostSeriesProps = {
  * @returns The series this post belongs to, with every part listed in order
  */
 export function PostSeries({ year, slug }: PostSeriesProps) {
-  const { post, seriesPosts, seriesIndex } = usePost(year, slug);
+  const { post, seriesPosts, seriesIndex, seriesHref } = usePost(year, slug);
   if (!post.series || seriesPosts.length < 2) return null;
 
   return (
@@ -25,7 +25,16 @@ export function PostSeries({ year, slug }: PostSeriesProps) {
           <span className="mr-2 font-mono text-xs font-normal text-accent">
             series
           </span>
-          {post.series}
+          {seriesHref ? (
+            <Link
+              href={seriesHref}
+              className="transition-colors hover:text-accent"
+            >
+              {post.series}
+            </Link>
+          ) : (
+            post.series
+          )}
         </p>
         <span className="font-mono text-xs text-muted">
           {seriesIndex + 1} / {seriesPosts.length}

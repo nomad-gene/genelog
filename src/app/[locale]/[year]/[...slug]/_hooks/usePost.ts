@@ -7,6 +7,7 @@ import {
   getAllPostMeta,
   getPost,
   getSeriesPosts,
+  toSeriesSlug,
 } from '@/lib/posts';
 
 /** `slug` is the catch-all part after the year: [month, postSlug]. */
@@ -60,6 +61,9 @@ export function usePost(year: string, slug: string[]) {
     older,
     seriesPosts,
     seriesIndex,
+    seriesHref: post.series
+      ? PATH.seriesDetail(toSeriesSlug(post.series))
+      : undefined,
     categoryHref: PATH.category(post.category),
     subcategoryHref: PATH.subcategory(post.category, post.subcategory),
     tagHref: PATH.tag,
