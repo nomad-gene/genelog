@@ -1,3 +1,4 @@
+import 'katex/dist/katex.min.css';
 import { getPostContent } from '../_hooks/usePost';
 
 type PostBodyProps = {
@@ -13,8 +14,9 @@ type PostBodyProps = {
 export async function PostBody({ year, slug }: PostBodyProps) {
   const { content } = await getPostContent(year, slug);
 
+  // Long display formulas scroll sideways instead of overflowing on narrow screens
   return (
-    <div className="animate-rise text-[16.5px] break-keep text-foreground/90 [animation-delay:120ms]">
+    <div className="animate-rise text-[16.5px] break-keep text-foreground/90 [animation-delay:120ms] [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1">
       {content}
     </div>
   );
