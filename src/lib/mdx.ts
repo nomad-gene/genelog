@@ -1,9 +1,11 @@
 import { compileMDX } from 'next-mdx-remote/rsc';
 import { cache } from 'react';
+import rehypeKatex from 'rehype-katex';
 import { rehypePrettyCode } from 'rehype-pretty-code';
 import type { Options as PrettyCodeOptions } from 'rehype-pretty-code';
 import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
 import { mdxComponents } from '@/components/post/MdxComponents';
 
 export type TocItem = {
@@ -19,6 +21,15 @@ type HastNode = {
   value?: string;
   properties?: { id?: unknown };
   children?: HastNode[];
+};
+
+// Minimal mdast shapes; only what the mermaid plugin reads and writes
+type MdastNode = {
+  type: string;
+  lang?: string | null;
+  value?: string;
+  children?: MdastNode[];
+  [key: string]: unknown;
 };
 
 const prettyCodeOptions: PrettyCodeOptions = {
@@ -61,6 +72,38 @@ function rehypeCollectToc(toc: TocItem[]) {
   };
 }
 
+/**
+ * Remark plugin that turns ```mermaid code blocks into <Mermaid chart="..." />,
+ * so they skip syntax highlighting and render as diagrams on the client.
+ */
+function remarkMermaid() {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode) => {
+      // Leaf nodes (text, inlineMath, ...) must not gain a "children" key
+      if (!node.children) return;
+      node.children = node.children.map((child) => {
+        if (child.type !== 'code' || child.lang !== 'mermaid') {
+          walk(child);
+          return child;
+        }
+        return {
+          type: 'mdxJsxFlowElement',
+          name: 'Mermaid',
+          attributes: [
+            {
+              type: 'mdxJsxAttribute',
+              name: 'chart',
+              value: child.value ?? '',
+            },
+          ],
+          children: [],
+        };
+      });
+    };
+    walk(tree);
+  };
+}
+
 /** Compiles a post body once per request and returns the rendered content with its TOC. */
 export const compilePost = cache(async (source: string) => {
   const toc: TocItem[] = [];
@@ -69,10 +112,12 @@ export const compilePost = cache(async (source: string) => {
     components: mdxComponents,
     options: {
       mdxOptions: {
-        remarkPlugins: [remarkGfm],
+        remarkPlugins: [remarkGfm, remarkMath, remarkMermaid],
         rehypePlugins: [
           rehypeSlug,
           rehypeCollectToc(toc),
+          // Before pretty-code, so ```math blocks become formulas instead of highlighted code
+          rehypeKatex,
           [rehypePrettyCode, prettyCodeOptions],
         ],
       },

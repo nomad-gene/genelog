@@ -1,0 +1,67 @@
+---
+title: MDX 확장 테스트 (수식, 다이어그램)
+date: 2026-12-15
+description: katex 수식과 mermaid 다이어그램이 제대로 나오는지 확인하는 초안 글.
+category: dev
+subcategory: tooling
+tags: [mdx]
+draft: true
+---
+
+개발 서버에서만 보이는 초안 글입니다. 수식과 다이어그램 렌더링을 확인하는 용도예요.
+
+## 수식
+
+문장 안의 수식은 $E = mc^2$ 이나 $\frac{a}{b}$ 처럼 씁니다.
+
+블록 수식은 `$$` 로 감쌉니다.
+
+$$
+\sum_{i=1}^{n} i = \frac{n(n+1)}{2}
+$$
+
+`math` 코드 블록도 블록 수식이 됩니다.
+
+```math
+f(x) = \int_{-\infty}^{\infty} \hat{f}(\xi)\, e^{2 \pi i \xi x} \, d\xi
+```
+
+모바일에서 옆으로 스크롤되는지 보려는 긴 수식입니다.
+
+$$
+a_1 + a_2 + a_3 + a_4 + a_5 + a_6 + a_7 + a_8 + a_9 + a_{10} + a_{11} + a_{12} + a_{13} + a_{14} + a_{15} = \sum_{k=1}^{15} a_k
+$$
+
+## 다이어그램
+
+```mermaid
+flowchart LR
+  A[MDX 파일] --> B[remark / rehype]
+  B --> C{mermaid 블록?}
+  C -- 예 --> D[클라이언트에서 그리기]
+  C -- 아니오 --> E[코드 하이라이트]
+```
+
+```mermaid
+sequenceDiagram
+  participant U as 사용자
+  participant N as Next.js
+  U->>N: /2026/12/mdx-playground
+  N-->>U: 정적 HTML
+  U->>U: mermaid 불러와서 그리기
+```
+
+## 잘못된 다이어그램
+
+문법이 틀리면 원본 코드가 대신 보여야 합니다.
+
+```mermaid
+flowchart LR
+  A -->
+```
+
+## 보통 코드 블록
+
+```ts
+const answer = 42;
+```

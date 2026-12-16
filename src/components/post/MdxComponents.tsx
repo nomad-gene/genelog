@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
+import { MdxMermaid } from './MdxMermaid';
 
 type HeadingProps = ComponentPropsWithoutRef<'h2'>;
 
@@ -216,6 +217,7 @@ export const mdxComponents = {
       className="border-b border-line bg-soft px-4 py-2.5 text-left font-semibold"
     />
   ),
+  Mermaid: MdxMermaid,
   td: (props: ComponentPropsWithoutRef<'td'>) => (
     <td {...props} className="border-b border-line px-4 py-2.5" />
   ),
