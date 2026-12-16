@@ -2,7 +2,22 @@ import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { PATH } from './paths';
-import { SITE_CONFIG, SITE_URL } from './site';
+import { SITE_CONFIG } from './site';
+
+/**
+ * Absolute origin used for canonical URLs, OG images, sitemap and RSS.
+ * Set SITE_URL in the hosting environment (e.g. https://example.com); no trailing slash.
+ */
+export const SITE_URL = (
+  process.env.SITE_URL ?? 'http://localhost:3000'
+).replace(/\/+$/, '');
+
+// Open Graph wants language_TERRITORY
+const OG_LOCALES: Record<string, string> = {
+  ko: 'ko_KR',
+  ja: 'ja_JP',
+  en: 'en_US',
+};
 
 /** `/ko` + `/tags` → `/ko/tags`; the home path becomes just `/ko`. */
 export function localizePath(locale: string, path: string) {
@@ -64,7 +79,7 @@ export async function getPageMetadata({
       title: fullTitle,
       description,
       url,
-      locale,
+      locale: OG_LOCALES[locale] ?? locale,
       images,
       ...(article
         ? {

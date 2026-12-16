@@ -21,11 +21,21 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: PATH.series, lastModified: latest },
     { path: PATH.tags, lastModified: latest },
     { path: PATH.about },
-    ...CATEGORIES.flatMap((category) => [
+    // Empty category pages exist but have nothing to index
+    ...CATEGORIES.filter((category) =>
+      posts.some((post) => post.category === category),
+    ).flatMap((category) => [
       { path: PATH.category(category) },
-      ...getSubcategories(category).map((subcategory) => ({
-        path: PATH.subcategory(category, subcategory),
-      })),
+      ...getSubcategories(category)
+        .filter((subcategory) =>
+          posts.some(
+            (post) =>
+              post.category === category && post.subcategory === subcategory,
+          ),
+        )
+        .map((subcategory) => ({
+          path: PATH.subcategory(category, subcategory),
+        })),
     ]),
     ...getAllSeries().map((series) => ({
       path: PATH.seriesDetail(series.slug),

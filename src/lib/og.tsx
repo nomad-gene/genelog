@@ -16,14 +16,19 @@ async function loadGoogleFont(
 ) {
   const query = `family=${family.replaceAll(' ', '+')}:wght@${weight}&text=${encodeURIComponent(text)}`;
   try {
-    const css = await (
-      await fetch(`https://fonts.googleapis.com/css2?${query}`)
-    ).text();
+    const cssResponse = await fetch(
+      `https://fonts.googleapis.com/css2?${query}`,
+    );
+    if (!cssResponse.ok) throw new Error(`CSS ${cssResponse.status}`);
+    const css = await cssResponse.text();
     const url = css.match(
       /src: url\((.+?)\) format\('(?:opentype|truetype)'\)/,
     )?.[1];
     if (!url) throw new Error('no TTF/OTF source in the Google Fonts CSS');
-    const data = await (await fetch(url)).arrayBuffer();
+    const fontResponse = await fetch(url);
+    // An error page passed to satori as font data would crash the build
+    if (!fontResponse.ok) throw new Error(`font ${fontResponse.status}`);
+    const data = await fontResponse.arrayBuffer();
     return { name: family, data, weight, style: 'normal' as const };
   } catch (error) {
     console.warn(`[og] failed to load ${family} ${weight}:`, error);
