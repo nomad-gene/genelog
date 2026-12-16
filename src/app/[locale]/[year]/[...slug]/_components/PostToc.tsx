@@ -20,7 +20,7 @@ export async function PostToc({ year, slug, variant }: PostTocProps) {
   if (variant === 'inline') {
     return (
       <details className="group mb-10 rounded-xl border border-line bg-card/60 lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <summary className="flex list-none items-center justify-between px-5 py-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
           목차
           <span
             aria-hidden="true"

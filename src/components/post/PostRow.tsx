@@ -46,7 +46,7 @@ export function PostRow({ post }: PostRowProps) {
       </div>
       <span
         aria-hidden="true"
-        className="-translate-x-2 pt-0.5 text-lg text-accent opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 max-sm:hidden"
+        className="-translate-x-2 pt-0.5 text-lg text-accent opacity-0 transition-all duration-300 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 max-sm:hidden"
       >
         →
       </span>

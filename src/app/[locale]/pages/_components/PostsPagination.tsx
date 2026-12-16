@@ -58,7 +58,7 @@ export function PostsPagination({ page }: PostsPaginationProps) {
               aria-current={link.current ? 'page' : undefined}
               className={`${ITEM} ${
                 link.current
-                  ? 'bg-accent font-semibold text-white'
+                  ? 'bg-accent font-semibold text-background'
                   : 'text-muted hover:bg-soft hover:text-foreground'
               }`}
             >
