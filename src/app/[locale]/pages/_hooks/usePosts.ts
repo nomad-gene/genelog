@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta } from '@/lib/posts';
+import { getPageMetadata } from '@/lib/seo';
 import { POSTS_PER_PAGE } from '@/lib/site';
 
 export type PageLink =
@@ -49,9 +50,12 @@ export function getPostsStaticParams() {
   }));
 }
 
-/** Title for a list page. */
-export function getPostsMetadata(page: number): Metadata {
-  return { title: page === 1 ? 'Posts' : `Posts · ${page}` };
+/** Metadata for a list page. */
+export function getPostsMetadata(page: number): Promise<Metadata> {
+  return getPageMetadata({
+    title: page === 1 ? 'Posts' : `Posts · ${page}`,
+    path: pageHref(page),
+  });
 }
 
 /**

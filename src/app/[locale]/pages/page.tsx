@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { ParentViewComponent } from './_components';
 import { getPostsMetadata } from './_hooks/usePosts';
 
-export const metadata: Metadata = getPostsMetadata(1);
+export function generateMetadata(): Promise<Metadata> {
+  return getPostsMetadata(1);
+}
 
 /**
  * Post list route, page 1

@@ -11,6 +11,7 @@ import {
 import type { Category, Subcategory } from '@/lib/categories';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta } from '@/lib/posts';
+import { getPageMetadata } from '@/lib/seo';
 
 type Resolved = { category: Category; subcategory?: Subcategory };
 
@@ -45,13 +46,21 @@ export function getSubcategoryStaticParams() {
   );
 }
 
-/** Title for a category page. */
-export function getCategoryMetadata(
+/** Metadata for a category page. */
+export async function getCategoryMetadata(
   category: string,
   subcategory?: string,
-): Metadata {
+): Promise<Metadata> {
   const resolved = resolve(category, subcategory);
-  return resolved ? { title: getTitle(resolved) } : {};
+  if (!resolved) return {};
+  const title = getTitle(resolved);
+  return getPageMetadata({
+    title,
+    description: `${title} 카테고리의 글`,
+    path: resolved.subcategory
+      ? PATH.subcategory(resolved.category, resolved.subcategory)
+      : PATH.category(resolved.category),
+  });
 }
 
 /**
