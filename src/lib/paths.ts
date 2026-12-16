@@ -12,6 +12,10 @@ export const PATH = {
   about: '/about',
   tags: '/tags',
   tag: (tag: string) => `/tags/${tag}`,
+  feed: '/feed.xml',
+  ogDefault: '/og',
+  ogPost: (year: string, month: string, slug: string) =>
+    `/og/${year}/${month}/${slug}`,
   category: (category: Category) => `/category/${category}`,
   subcategory: (category: Category, subcategory: Subcategory) =>
     `/category/${category}/${subcategory}`,

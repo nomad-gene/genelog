@@ -1,3 +1,4 @@
+import { PATH } from '@/lib/paths';
 import { SITE_CONFIG } from '@/lib/site';
 
 /**
@@ -12,6 +13,10 @@ export function LayoutFooter() {
         <span>
           © {SITE_CONFIG.copyrightYear} {SITE_CONFIG.name} — log what you build.
         </span>
+        {/* Plain <a>: the feed has no locale prefix */}
+        <a href={PATH.feed} className="transition-colors hover:text-accent">
+          rss
+        </a>
       </div>
     </footer>
   );

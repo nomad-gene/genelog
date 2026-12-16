@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta, getAllTags } from '@/lib/posts';
+import { getPageMetadata } from '@/lib/seo';
 
 /** Route params may arrive percent-encoded and in any Unicode form; match stored NFC tags. */
 function decodeTag(tag: string) {
@@ -17,9 +18,14 @@ export function getTagStaticParams() {
   return getAllTags().map(({ tag }) => ({ tag }));
 }
 
-/** Title for a tag page. */
-export function getTagMetadata(tag: string): Metadata {
-  return { title: `#${decodeTag(tag)}` };
+/** Metadata for a tag page. */
+export function getTagMetadata(tagParam: string): Promise<Metadata> {
+  const tag = decodeTag(tagParam);
+  return getPageMetadata({
+    title: `#${tag}`,
+    description: `#${tag} 태그가 붙은 글`,
+    path: PATH.tag(tag),
+  });
 }
 
 /**

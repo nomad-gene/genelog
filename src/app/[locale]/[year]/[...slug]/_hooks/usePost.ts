@@ -9,6 +9,7 @@ import {
   getSeriesPosts,
   toSeriesSlug,
 } from '@/lib/posts';
+import { getPageMetadata } from '@/lib/seo';
 
 /** `slug` is the catch-all part after the year: [month, postSlug]. */
 function findPost(year: string, slug: string[]) {
@@ -26,20 +27,19 @@ export function getPostStaticParams() {
 }
 
 /** Title, description and Open Graph data for a post page. */
-export function getPostMetadata(year: string, slug: string[]): Metadata {
+export async function getPostMetadata(
+  year: string,
+  slug: string[],
+): Promise<Metadata> {
   const post = findPost(year, slug);
   if (!post) return {};
-  return {
+  return getPageMetadata({
     title: post.title,
     description: post.description,
-    openGraph: {
-      type: 'article',
-      title: post.title,
-      description: post.description,
-      publishedTime: post.date,
-      tags: post.tags,
-    },
-  };
+    path: post.url,
+    image: PATH.ogPost(post.year, post.month, post.slug),
+    article: { publishedTime: post.date, tags: post.tags },
+  });
 }
 
 /**

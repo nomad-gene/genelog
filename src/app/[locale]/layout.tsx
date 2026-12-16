@@ -5,6 +5,8 @@ import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/ThemeProvider';
 import { routing } from '@/i18n/routing';
+import { SITE_URL } from '@/lib/seo';
+import { SITE_CONFIG } from '@/lib/site';
 import { LayoutBackdrop } from './_components/LayoutBackdrop';
 import { LayoutFooter } from './_components/LayoutFooter';
 import { LayoutHeader } from './_components/LayoutHeader';
@@ -23,8 +25,10 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: 'genelog',
-  description: 'A personal blog and portfolio.',
+  // Relative URLs in page metadata (canonical, OG images) resolve against this
+  metadataBase: new URL(SITE_URL),
+  title: { default: SITE_CONFIG.name, template: `%s · ${SITE_CONFIG.name}` },
+  description: SITE_CONFIG.description,
 };
 
 export function generateStaticParams() {
