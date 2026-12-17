@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { useLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { PATH } from '@/lib/paths';
 import { getAllSeries, getSeriesPosts } from '@/lib/posts';
@@ -27,9 +29,10 @@ export function getSeriesStaticParams() {
 export async function getSeriesMetadata(slug: string): Promise<Metadata> {
   const series = findSeries(slug);
   if (!series) return {};
+  const t = await getTranslations('Series');
   return getPageMetadata({
-    title: `${series.name} 시리즈`,
-    description: `${series.name} 시리즈, 총 ${series.count}편`,
+    title: t('title', { name: series.name }),
+    description: t('description', { name: series.name, count: series.count }),
     path: PATH.seriesDetail(series.slug),
   });
 }
@@ -43,7 +46,7 @@ export function useSeriesDetail(slugParam: string) {
   const series = findSeries(slugParam);
   if (!series) notFound();
 
-  const parts = getSeriesPosts(series.name);
+  const parts = getSeriesPosts(useLocale(), series.name);
 
   return {
     series,

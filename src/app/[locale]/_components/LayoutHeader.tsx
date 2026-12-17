@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { createPortal } from 'react-dom';
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
 import { usePopover } from '@/hooks/usePopover';
@@ -47,13 +48,14 @@ function isActivePath(pathname: string, href: string) {
  * @returns Desktop links and the mobile bottom sheet
  */
 function LayoutNav() {
+  const t = useTranslations('Header');
   const { open, toggle, close, triggerRef, panelRef } = usePopover();
   const pathname = usePathname();
 
   return (
     <>
       <nav
-        aria-label="Main"
+        aria-label={t('mainNav')}
         className="hidden items-center gap-1 text-sm font-medium md:flex"
       >
         {NAV_LINKS.map((item) => {
@@ -79,7 +81,7 @@ function LayoutNav() {
         ref={triggerRef}
         type="button"
         onClick={toggle}
-        aria-label={open ? 'Close menu' : 'Open menu'}
+        aria-label={open ? t('closeMenu') : t('openMenu')}
         aria-expanded={open}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-sm text-muted transition-colors hover:bg-soft hover:text-foreground md:hidden"
       >
@@ -111,7 +113,10 @@ function LayoutNav() {
                   Navigation
                 </p>
 
-                <nav aria-label="Main" className="flex flex-col px-3 pb-2">
+                <nav
+                  aria-label={t('mainNav')}
+                  className="flex flex-col px-3 pb-2"
+                >
                   {NAV_LINKS.map((item, index) => {
                     const active = isActivePath(pathname, item.href);
                     return (
@@ -188,6 +193,7 @@ function LayoutLocaleSwitcher() {
     panelRef,
     anchor,
   } = useLocaleSwitcher();
+  const t = useTranslations('Header');
 
   return (
     <>
@@ -195,7 +201,7 @@ function LayoutLocaleSwitcher() {
         ref={triggerRef}
         type="button"
         onClick={toggle}
-        aria-label="Switch language"
+        aria-label={t('switchLanguage')}
         aria-expanded={open}
         className={
           open
@@ -319,6 +325,7 @@ const THEME_OPTIONS = [
  * @returns Settings button with the Tweaks panel
  */
 function LayoutSettingsPanel() {
+  const t = useTranslations('Header');
   const { open, toggle, close, triggerRef, panelRef, anchor } = usePopover();
   const { mounted, theme, setTheme } = useThemeSettings();
 
@@ -328,7 +335,7 @@ function LayoutSettingsPanel() {
         ref={triggerRef}
         type="button"
         onClick={toggle}
-        aria-label="Settings"
+        aria-label={t('settings')}
         aria-expanded={open}
         className={
           open
@@ -377,7 +384,7 @@ function LayoutSettingsPanel() {
                   <button
                     type="button"
                     onClick={close}
-                    aria-label="Close settings"
+                    aria-label={t('closeSettings')}
                     className="flex h-6 w-6 items-center justify-center rounded-full text-muted transition-colors hover:bg-soft hover:text-foreground"
                   >
                     <span aria-hidden="true">✕</span>

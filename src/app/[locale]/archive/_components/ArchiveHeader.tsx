@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useArchive } from '../_hooks/useArchive';
 
 /**
@@ -6,6 +7,7 @@ import { useArchive } from '../_hooks/useArchive';
  * @returns Title with the total post count
  */
 export function ArchiveHeader() {
+  const t = useTranslations();
   const { total, years } = useArchive();
 
   return (
@@ -17,7 +19,8 @@ export function ArchiveHeader() {
         Archive
       </h1>
       <p className="mt-3 font-mono text-sm text-muted">
-        {years.length}년 · {total}개의 글
+        {t('Archive.years', { count: years.length })} ·{' '}
+        {t('Common.postCount', { count: total })}
       </p>
     </header>
   );

@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { PostLangBadge } from '@/components/post/PostLangBadge';
 import { Link } from '@/i18n/navigation';
 import { useArchive } from '../_hooks/useArchive';
 
@@ -7,12 +9,11 @@ import { useArchive } from '../_hooks/useArchive';
  * @returns Post titles and dates grouped by year
  */
 export function ArchiveYears() {
+  const t = useTranslations('Common');
   const { years } = useArchive();
 
   if (years.length === 0) {
-    return (
-      <p className="mt-10 font-mono text-sm text-muted">아직 글이 없어요.</p>
-    );
+    return <p className="mt-10 font-mono text-sm text-muted">{t('empty')}</p>;
   }
 
   return (
@@ -31,7 +32,7 @@ export function ArchiveYears() {
               {year}
             </span>
             <span className="font-mono text-xs text-muted">
-              {posts.length}편
+              {t('postCount', { count: posts.length })}
             </span>
           </h2>
           <ul className="mt-4 sm:mt-0">
@@ -50,6 +51,7 @@ export function ArchiveYears() {
                   <span className="min-w-0 text-[16px] leading-[1.55] font-medium tracking-[-0.01em] group-hover:text-accent">
                     {post.title}
                   </span>
+                  <PostLangBadge lang={post.lang} />
                 </Link>
               </li>
             ))}

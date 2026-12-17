@@ -1,5 +1,6 @@
 import { PostBody } from './PostBody';
 import { PostHeader } from './PostHeader';
+import { PostLangNotice } from './PostLangNotice';
 import { PostNav } from './PostNav';
 import { PostSeries } from './PostSeries';
 import { PostToc } from './PostToc';
@@ -20,6 +21,7 @@ export function ParentViewComponent({ year, slug }: ParentViewComponentProps) {
       <PostHeader year={year} slug={slug} />
       <div className="mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-14">
         <div className="max-w-[46rem] min-w-0">
+          <PostLangNotice year={year} slug={slug} />
           <PostToc year={year} slug={slug} variant="inline" />
           <PostSeries year={year} slug={slug} />
           <PostBody year={year} slug={slug} />

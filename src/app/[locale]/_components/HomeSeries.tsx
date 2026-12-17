@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { SectionHeading } from '@/components/SectionHeading';
 import { Link } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
@@ -9,6 +10,7 @@ import { useHome } from '../_hooks/useHome';
  * @returns Series cards with post count and a length bar
  */
 export function HomeSeries() {
+  const t = useTranslations('Common');
   const { series } = useHome();
   if (series.length === 0) return null;
 
@@ -26,7 +28,7 @@ export function HomeSeries() {
             className="group flex min-h-37.5 flex-col gap-3 rounded-xl bg-soft p-5 transition-all duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-1 hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.35)]"
           >
             <span className="font-mono text-xs text-muted">
-              {item.count}편 · {item.updated}
+              {t('parts', { count: item.count })} · {item.updated}
             </span>
             <span className="flex-1 text-[17px] leading-[1.45] font-semibold tracking-[-0.02em] group-hover:text-accent">
               {item.name}

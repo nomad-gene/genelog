@@ -9,7 +9,7 @@ import { useNotFound } from '../_hooks/useNotFound';
  * @returns Terminal-style "no such file" message with links back
  */
 export function NotFoundView() {
-  const { path, links } = useNotFound();
+  const { path, title, body, links } = useNotFound();
 
   return (
     <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 py-24">
@@ -23,10 +23,10 @@ export function NotFoundView() {
         404
       </p>
       <h1 className="mt-6 animate-rise text-[26px] font-bold tracking-[-0.03em] [animation-delay:160ms] sm:text-[32px]">
-        페이지를 찾을 수 없어요
+        {title}
       </h1>
       <p className="mt-3 animate-rise text-muted [animation-delay:200ms]">
-        주소가 바뀌었거나 지워진 글일 수 있어요.
+        {body}
       </p>
       <ul className="mt-10 flex animate-rise flex-wrap gap-2.5 [animation-delay:260ms]">
         {links.map(({ href, label }, index) => (

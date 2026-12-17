@@ -12,11 +12,14 @@ type PostBodyProps = {
  * @returns MDX content rendered with the shared post components
  */
 export async function PostBody({ year, slug }: PostBodyProps) {
-  const { content } = await getPostContent(year, slug);
+  const { content, lang } = await getPostContent(year, slug);
 
   // Long display formulas scroll sideways instead of overflowing on narrow screens
   return (
-    <div className="animate-rise text-[16.5px] break-keep text-foreground/90 [animation-delay:120ms] [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1">
+    <div
+      lang={lang}
+      className="animate-rise text-[16.5px] break-keep text-foreground/90 [animation-delay:120ms] [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1"
+    >
       {content}
     </div>
   );

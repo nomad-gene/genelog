@@ -6,7 +6,7 @@ import { useAbout } from '../_hooks/useAbout';
  * @returns Link cards to the profile app and GitHub
  */
 export function AboutLinks() {
-  const { links } = useAbout();
+  const { links, comingSoon } = useAbout();
 
   return (
     <section
@@ -26,7 +26,7 @@ export function AboutLinks() {
               <span className="flex items-center justify-between font-semibold">
                 {label}
                 <span className="font-mono text-sm text-muted">
-                  {href ? '↗' : '준비 중'}
+                  {href ? '↗' : comingSoon}
                 </span>
               </span>
               <span className="mt-1 block text-sm text-muted">

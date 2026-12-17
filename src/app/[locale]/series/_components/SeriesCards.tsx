@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useSeries } from '../_hooks/useSeries';
 
@@ -7,6 +8,7 @@ import { useSeries } from '../_hooks/useSeries';
  * @returns One card per series with its first parts listed
  */
 export function SeriesCards() {
+  const t = useTranslations();
   const { series } = useSeries();
 
   if (series.length === 0) {
@@ -22,7 +24,8 @@ export function SeriesCards() {
           className="group flex flex-col rounded-2xl border border-line bg-card p-6 transition-all duration-300 ease-[cubic-bezier(0.2,0.7,0.2,1)] hover:-translate-y-1 hover:border-accent/40 hover:shadow-[0_16px_40px_-20px_rgba(0,0,0,0.35)]"
         >
           <span className="font-mono text-xs text-muted">
-            {item.count}편 · {item.started} ~ {item.updated}
+            {t('Common.parts', { count: item.count })} · {item.started} ~{' '}
+            {item.updated}
           </span>
           <span className="mt-2 text-[20px] leading-[1.4] font-bold tracking-[-0.03em] group-hover:text-accent">
             {item.name}
@@ -37,7 +40,9 @@ export function SeriesCards() {
               </li>
             ))}
             {item.more > 0 ? (
-              <li className="pl-7 font-mono text-xs">+{item.more}편 더</li>
+              <li className="pl-7 font-mono text-xs">
+                {t('Series.more', { count: item.more })}
+              </li>
             ) : null}
           </ol>
         </Link>

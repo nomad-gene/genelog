@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { usePost } from '../_hooks/usePost';
 
@@ -12,6 +13,7 @@ type PostNavProps = {
  * @returns Two cards linking to the older and newer posts
  */
 export function PostNav({ year, slug }: PostNavProps) {
+  const t = useTranslations('Post');
   const { older, newer } = usePost(year, slug);
   if (!older && !newer) return null;
 
@@ -25,7 +27,7 @@ export function PostNav({ year, slug }: PostNavProps) {
           href={older.url}
           className="group rounded-xl border border-line p-5 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40"
         >
-          <span className="font-mono text-xs text-muted">← 이전 글</span>
+          <span className="font-mono text-xs text-muted">{t('prevPost')}</span>
           <span className="mt-2 block leading-snug font-semibold group-hover:text-accent">
             {older.title}
           </span>
@@ -38,7 +40,7 @@ export function PostNav({ year, slug }: PostNavProps) {
           href={newer.url}
           className="group rounded-xl border border-line p-5 text-right transition-all duration-300 hover:-translate-y-1 hover:border-accent/40"
         >
-          <span className="font-mono text-xs text-muted">다음 글 →</span>
+          <span className="font-mono text-xs text-muted">{t('nextPost')}</span>
           <span className="mt-2 block leading-snug font-semibold group-hover:text-accent">
             {newer.title}
           </span>

@@ -1,5 +1,6 @@
 'use client';
 
+import { useTranslations } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import { PATH } from '@/lib/paths';
 
@@ -18,14 +19,17 @@ function decodePath(path: string) {
  * @returns The missing path and links to recover from it
  */
 export function useNotFound() {
+  const t = useTranslations('NotFound');
   const pathname = usePathname();
 
   return {
     path: decodePath(pathname ?? '/'),
+    title: t('title'),
+    body: t('body'),
     links: [
-      { href: PATH.home, label: '홈으로' },
-      { href: PATH.pages, label: '전체 글' },
-      { href: PATH.archive, label: '아카이브' },
+      { href: PATH.home, label: t('home') },
+      { href: PATH.pages, label: t('posts') },
+      { href: PATH.archive, label: t('archive') },
     ],
   };
 }

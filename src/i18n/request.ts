@@ -4,9 +4,11 @@ import { notFound } from 'next/navigation';
 import * as rootParams from 'next/root-params';
 import { routing } from './routing';
 
-export default getRequestConfig(async () => {
-  // Read [locale] straight from the root layout segment (replaces setRequestLocale)
-  const requested = await rootParams.locale();
+export default getRequestConfig(async ({ locale }) => {
+  // An explicit locale (getTranslations({ locale })) wins: Route Handlers such as
+  // /feed.xml have no [locale] segment, and root params are not supported there.
+  // Otherwise read [locale] straight from the root layout segment (replaces setRequestLocale).
+  const requested = locale ?? (await rootParams.locale());
   if (!hasLocale(routing.locales, requested)) {
     notFound();
   }

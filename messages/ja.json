@@ -1,1 +1,68 @@
-{}
+{
+  "Site": {
+    "description": "作って、壊して、学んだことを残す開発ブログ。開発ノートと日本での日常。",
+    "intro": "作って、壊して、学んだことを残す開発ブログ。開発ノートと日本での日常を記録しています。"
+  },
+  "Common": {
+    "postCount": "{count}件の記事",
+    "parts": "{count}本",
+    "minutes": "{minutes}分",
+    "empty": "まだ記事がありません。",
+    "all": "すべて",
+    "originalOnly": "韓国語のみの記事"
+  },
+  "Header": {
+    "openMenu": "メニューを開く",
+    "closeMenu": "メニューを閉じる",
+    "switchLanguage": "言語を切り替える",
+    "settings": "設定",
+    "closeSettings": "設定を閉じる",
+    "mainNav": "メインメニュー"
+  },
+  "Home": {
+    "picksHint": "おすすめの記事"
+  },
+  "Posts": {
+    "pageOf": "{page} / {total}",
+    "prev": "前へ",
+    "next": "次へ",
+    "pagination": "ページ移動"
+  },
+  "Post": {
+    "readingTime": "{minutes}分で読めます",
+    "toc": "目次",
+    "prevPost": "← 前の記事",
+    "nextPost": "次の記事 →",
+    "originalOnly": "この記事はまだ韓国語のみです。",
+    "mermaidError": "図を描画できませんでした"
+  },
+  "Series": {
+    "count": "{count}件のシリーズ",
+    "more": "ほか{count}本",
+    "title": "シリーズ「{name}」",
+    "description": "シリーズ「{name}」全{count}本"
+  },
+  "Archive": {
+    "years": "{count}年分"
+  },
+  "Tags": {
+    "count": "{count}件のタグ",
+    "description": "#{tag} タグの記事",
+    "link": "# タグ →"
+  },
+  "Category": {
+    "description": "{title} カテゴリーの記事"
+  },
+  "About": {
+    "profile": "詳しい自己紹介とポートフォリオ",
+    "github": "コードとこのブログのソース",
+    "comingSoon": "準備中"
+  },
+  "NotFound": {
+    "title": "ページが見つかりません",
+    "body": "アドレスが変わったか、削除された記事かもしれません。",
+    "home": "ホームへ",
+    "posts": "すべての記事",
+    "archive": "アーカイブ"
+  }
+}

@@ -1,3 +1,4 @@
+import { useLocale, useTranslations } from 'next-intl';
 import { PATH } from '@/lib/paths';
 import {
   getAllPostMeta,
@@ -23,8 +24,10 @@ const categoryLabel = (post: PostMeta) =>
  * @returns Data for the home sections
  */
 export function useHome() {
-  const { motto, intro, profileImage, name } = SITE_CONFIG;
-  const posts = getAllPostMeta();
+  const locale = useLocale();
+  const t = useTranslations('Site');
+  const { motto, profileImage, name } = SITE_CONFIG;
+  const posts = getAllPostMeta(locale);
 
   // The first word is repeated at the end so the vertical cycle loops seamlessly.
   const mottoWords = [...motto.words, motto.words[0]];
@@ -37,7 +40,9 @@ export function useHome() {
 
   // The newest post gets the big card; Recent continues from the next one.
   const [latest, ...rest] = posts;
-  const latestSeriesPosts = latest?.series ? getSeriesPosts(latest.series) : [];
+  const latestSeriesPosts = latest?.series
+    ? getSeriesPosts(locale, latest.series)
+    : [];
   const latestSeriesIndex =
     latestSeriesPosts.findIndex((post) => post.url === latest?.url) + 1;
 
@@ -48,6 +53,7 @@ export function useHome() {
       url: post.url,
       no: String(index + 1).padStart(2, '0'),
       title: post.title,
+      lang: post.lang,
       category: categoryLabel(post),
     }));
 
@@ -64,7 +70,7 @@ export function useHome() {
     mottoLead: motto.lead,
     mottoWords,
     orbitText: motto.orbit,
-    intro,
+    intro: t('intro'),
     profileImage,
     profileAlt: `${name} profile`,
     tickerWords,
