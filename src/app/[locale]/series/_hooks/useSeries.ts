@@ -1,3 +1,4 @@
+import { useLocale } from 'next-intl';
 import { PATH } from '@/lib/paths';
 import { getAllSeries, getSeriesPosts } from '@/lib/posts';
 
@@ -9,8 +10,9 @@ const PREVIEW_COUNT = 3;
  * @returns Every series with its link, part count and the first few part titles
  */
 export function useSeries() {
+  const locale = useLocale();
   const series = getAllSeries().map((item) => {
-    const parts = getSeriesPosts(item.name);
+    const parts = getSeriesPosts(locale, item.name);
     return {
       ...item,
       href: PATH.seriesDetail(item.slug),

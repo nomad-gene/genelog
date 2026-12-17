@@ -1,5 +1,8 @@
+import { useTranslations } from 'next-intl';
 import Image from 'next/image';
+import { PostLangBadge } from '@/components/post/PostLangBadge';
 import { SectionHeading } from '@/components/SectionHeading';
+import { usePostLang } from '@/hooks/usePostLang';
 import { Link } from '@/i18n/navigation';
 import { useHome } from '../_hooks/useHome';
 
@@ -9,7 +12,9 @@ import { useHome } from '../_hooks/useHome';
  * @returns Big card for the newest post
  */
 export function HomeLatest() {
+  const t = useTranslations('Common');
   const { latest, latestLabel } = useHome();
+  const { langAttr } = usePostLang(latest?.lang ?? 'ko');
   if (!latest) return null;
 
   return (
@@ -37,18 +42,25 @@ export function HomeLatest() {
         </div>
         <div className="flex flex-col justify-center">
           <span className="font-mono text-xs text-accent">{latestLabel}</span>
-          <h3 className="mt-2.5 text-[22px] leading-[1.4] font-bold tracking-[-0.03em] text-balance group-hover:text-accent sm:text-[26px]">
+          <h3
+            lang={langAttr}
+            className="mt-2.5 text-[22px] leading-[1.4] font-bold tracking-[-0.03em] text-balance group-hover:text-accent sm:text-[26px]"
+          >
             {latest.title}
           </h3>
-          <p className="mt-3 text-[15px] leading-[1.7] text-muted">
+          <p
+            lang={langAttr}
+            className="mt-3 text-[15px] leading-[1.7] text-muted"
+          >
             {latest.description}
           </p>
           <div className="mt-4.5 flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-xs text-muted">
             <time dateTime={latest.date}>{latest.date}</time>
-            <span>{latest.readingMinutes}분</span>
+            <span>{t('minutes', { minutes: latest.readingMinutes })}</span>
             {latest.tags.map((tag) => (
               <span key={tag}>#{tag}</span>
             ))}
+            <PostLangBadge lang={latest.lang} />
           </div>
         </div>
       </Link>

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { usePosts } from '../_hooks/usePosts';
 
@@ -14,12 +15,13 @@ const ITEM =
  * @returns Prev / page numbers / next links; "3 / 10" on small screens (hidden when there is one page)
  */
 export function PostsPagination({ page }: PostsPaginationProps) {
+  const t = useTranslations('Posts');
   const { totalPages, pageLinks, prevHref, nextHref } = usePosts(page);
   if (totalPages <= 1) return null;
 
   return (
     <nav
-      aria-label="Pagination"
+      aria-label={t('pagination')}
       className="mt-12 flex flex-wrap items-center justify-center gap-1"
     >
       {prevHref ? (
@@ -27,11 +29,11 @@ export function PostsPagination({ page }: PostsPaginationProps) {
           href={prevHref}
           className={`${ITEM} text-muted hover:bg-soft hover:text-foreground`}
         >
-          ← <span className="max-sm:sr-only">&nbsp;이전</span>
+          ← <span className="max-sm:sr-only">&nbsp;{t('prev')}</span>
         </Link>
       ) : (
         <span aria-hidden="true" className={`${ITEM} text-muted/40`}>
-          ← <span className="max-sm:sr-only">&nbsp;이전</span>
+          ← <span className="max-sm:sr-only">&nbsp;{t('prev')}</span>
         </span>
       )}
 
@@ -73,11 +75,11 @@ export function PostsPagination({ page }: PostsPaginationProps) {
           href={nextHref}
           className={`${ITEM} text-muted hover:bg-soft hover:text-foreground`}
         >
-          <span className="max-sm:sr-only">다음&nbsp;</span> →
+          <span className="max-sm:sr-only">{t('next')}&nbsp;</span> →
         </Link>
       ) : (
         <span aria-hidden="true" className={`${ITEM} text-muted/40`}>
-          <span className="max-sm:sr-only">다음&nbsp;</span> →
+          <span className="max-sm:sr-only">{t('next')}&nbsp;</span> →
         </span>
       )}
     </nav>

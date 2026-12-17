@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useTags } from '../_hooks/useTags';
 
 /**
@@ -6,6 +7,7 @@ import { useTags } from '../_hooks/useTags';
  * @returns Title with the tag count
  */
 export function TagsHeader() {
+  const t = useTranslations('Tags');
   const { tags } = useTags();
 
   return (
@@ -17,7 +19,7 @@ export function TagsHeader() {
         Tags
       </h1>
       <p className="mt-3 font-mono text-sm text-muted">
-        {tags.length}개의 태그
+        {t('count', { count: tags.length })}
       </p>
     </header>
   );

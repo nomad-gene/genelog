@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { getLocale } from 'next-intl/server';
-import { routing } from '@/i18n/routing';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { ORIGINAL_LOCALE, routing } from '@/i18n/routing';
+import type { Locale } from '@/i18n/routing';
 import { PATH } from './paths';
 import { SITE_CONFIG } from './site';
 
@@ -29,13 +30,19 @@ export function absoluteUrl(path: string) {
   return new URL(path, SITE_URL).href;
 }
 
-/** hreflang map for one page: every locale plus x-default (the default locale). */
-export function getLanguageAlternates(path: string) {
+/**
+ * hreflang map for one page: each locale it really exists in, plus x-default (the original).
+ * Defaults to every locale, which is right for list pages whose UI is translated.
+ */
+export function getLanguageAlternates(
+  path: string,
+  languages: readonly Locale[] = routing.locales,
+) {
   return {
     ...Object.fromEntries(
-      routing.locales.map((locale) => [locale, localizePath(locale, path)]),
+      languages.map((locale) => [locale, localizePath(locale, path)]),
     ),
-    'x-default': localizePath(routing.defaultLocale, path),
+    'x-default': localizePath(ORIGINAL_LOCALE, path),
   };
 }
 
@@ -45,6 +52,8 @@ type PageMetadataInput = {
   description?: string;
   /** Locale-less path, e.g. `/tags` or `/2026/12/my-post` */
   path: string;
+  /** Locales the page's content exists in (posts); omit for pages translated everywhere */
+  languages?: readonly Locale[];
   /** Locale-less OG image path; defaults to the site-wide card */
   image?: string;
   article?: { publishedTime: string; tags: string[] };
@@ -56,13 +65,19 @@ type PageMetadataInput = {
  */
 export async function getPageMetadata({
   title,
-  description = SITE_CONFIG.description,
+  description,
   path,
+  languages = routing.locales,
   image = PATH.ogDefault,
   article,
 }: PageMetadataInput): Promise<Metadata> {
   const locale = await getLocale();
+  description ??= (await getTranslations('Site'))('description');
   const url = localizePath(locale, path);
+  // A locale without its own version (untranslated post) defers to the original
+  const canonical = languages.includes(locale)
+    ? url
+    : localizePath(ORIGINAL_LOCALE, path);
   const fullTitle = title ? `${title} · ${SITE_CONFIG.name}` : SITE_CONFIG.name;
   const images = [{ url: image, width: 1200, height: 630, alt: fullTitle }];
 
@@ -70,8 +85,8 @@ export async function getPageMetadata({
     title: title ?? { absolute: SITE_CONFIG.name },
     description,
     alternates: {
-      canonical: url,
-      languages: getLanguageAlternates(path),
+      canonical,
+      languages: getLanguageAlternates(path, languages),
       types: { 'application/rss+xml': PATH.feed },
     },
     openGraph: {

@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useTag } from '../_hooks/useTag';
 
@@ -11,6 +12,7 @@ type TagHeaderProps = {
  * @returns Tag name, post count and a link to all tags
  */
 export function TagHeader({ tag: tagParam }: TagHeaderProps) {
+  const t = useTranslations('Common');
   const { tag, posts, allTagsHref } = useTag(tagParam);
 
   return (
@@ -25,7 +27,9 @@ export function TagHeader({ tag: tagParam }: TagHeaderProps) {
         <span className="text-accent">#</span>
         {tag}
       </h1>
-      <p className="mt-3 font-mono text-sm text-muted">{posts.length}개의 글</p>
+      <p className="mt-3 font-mono text-sm text-muted">
+        {t('postCount', { count: posts.length })}
+      </p>
     </header>
   );
 }

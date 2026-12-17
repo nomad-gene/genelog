@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
-import { getLocale, getMessages } from 'next-intl/server';
+import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { IBM_Plex_Mono, IBM_Plex_Sans_KR } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -24,12 +24,15 @@ const plexMono = IBM_Plex_Mono({
   subsets: ['latin'],
 });
 
-export const metadata: Metadata = {
-  // Relative URLs in page metadata (canonical, OG images) resolve against this
-  metadataBase: new URL(SITE_URL),
-  title: { default: SITE_CONFIG.name, template: `%s · ${SITE_CONFIG.name}` },
-  description: SITE_CONFIG.description,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations('Site');
+  return {
+    // Relative URLs in page metadata (canonical, OG images) resolve against this
+    metadataBase: new URL(SITE_URL),
+    title: { default: SITE_CONFIG.name, template: `%s · ${SITE_CONFIG.name}` },
+    description: t('description'),
+  };
+}
 
 export function generateStaticParams() {
   return routing.locales.map((locale) => ({ locale }));

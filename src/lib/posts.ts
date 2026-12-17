@@ -2,6 +2,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import matter from 'gray-matter';
 import { cache } from 'react';
+import { ORIGINAL_LOCALE, isLocale, routing } from '@/i18n/routing';
+import type { Locale } from '@/i18n/routing';
 import {
   CATEGORIES,
   getCategoryLabel,
@@ -15,8 +17,11 @@ import { PATH } from './paths';
 
 const POSTS_DIR = path.join(process.cwd(), 'content', 'posts');
 const POST_EXT = '.mdx';
-/** Korean reads at roughly 500 characters per minute. */
+/** Korean and Japanese read at roughly 500 characters per minute, English at ~200 words. */
 const CHARS_PER_MINUTE = 500;
+const WORDS_PER_MINUTE = 200;
+/** Frontmatter a translation file may set; everything else comes from the original. */
+const TRANSLATION_KEYS = new Set(['title', 'description', 'draft']);
 /**
  * Lowercase letters (Korean/Japanese included), digits and dashes.
  * Lm/M cover modifier letters and marks such as the Japanese "ー".
@@ -38,13 +43,31 @@ export type PostFrontmatter = {
   draft?: boolean;
 };
 
-export type PostMeta = PostFrontmatter & {
+/** A post as written in the original language, before any locale is applied. */
+type PostSource = PostFrontmatter & {
   year: string;
   month: string;
   slug: string;
   /** e.g. `/2026/12/my-post` */
   url: string;
-  /** Display labels, e.g. 개발 / 프레임워크 */
+  content: string;
+};
+
+/** Title, description and body from `<slug>.<locale>.mdx`. */
+type PostTranslation = {
+  title: string;
+  description: string;
+  content: string;
+  draft: boolean;
+};
+
+/** A post as seen from one locale: translated when a translation exists, otherwise the original. */
+export type PostMeta = Omit<PostSource, 'content'> & {
+  /** Language the title, description and body are written in */
+  lang: Locale;
+  /** Every language the post can be read in, original first */
+  languages: Locale[];
+  /** Display labels in the viewing locale, e.g. 개발 / 프레임워크 */
   categoryLabel: string;
   subcategoryLabel: string;
   readingMinutes: number;
@@ -138,12 +161,15 @@ function parseThumbnail(value: unknown, file: string) {
   return value;
 }
 
-function estimateReadingMinutes(content: string) {
-  const chars = content.replace(/\s+/g, '').length;
-  return Math.max(1, Math.round(chars / CHARS_PER_MINUTE));
+function estimateReadingMinutes(content: string, lang: Locale) {
+  const minutes =
+    lang === 'en'
+      ? content.split(/\s+/).filter(Boolean).length / WORDS_PER_MINUTE
+      : content.replace(/\s+/g, '').length / CHARS_PER_MINUTE;
+  return Math.max(1, Math.round(minutes));
 }
 
-/** Lists `YYYY/MM/<slug>.mdx` paths relative to POSTS_DIR. */
+/** Lists every `.mdx` path (originals and translations) relative to POSTS_DIR. */
 function listPostFiles(): string[] {
   if (!fs.existsSync(POSTS_DIR)) return [];
   return fs
@@ -152,15 +178,13 @@ function listPostFiles(): string[] {
     .map((file) => file.split(path.sep).join('/'));
 }
 
-function readPost(relativePath: string): Post {
-  const match = /^(\d{4})\/(\d{2})\/([a-z0-9-]+)\.mdx$/.exec(relativePath);
-  if (!match) {
-    throw new Error(
-      `[posts] ${relativePath}: must live at YYYY/MM/<kebab-case-slug>.mdx`,
-    );
-  }
-  const [, year, month, slug] = match;
+const ORIGINAL_FILE = /^(\d{4})\/(\d{2})\/([a-z0-9-]+)\.mdx$/;
+const TRANSLATION_FILE = /^(\d{4})\/(\d{2})\/([a-z0-9-]+)\.([a-z]{2})\.mdx$/;
 
+function readSource(
+  relativePath: string,
+  [year, month, slug]: string[],
+): PostSource {
   const raw = fs.readFileSync(path.join(POSTS_DIR, relativePath), 'utf8');
   const { data, content } = matter(raw);
   const frontmatter = parseFrontmatter(data, relativePath);
@@ -177,45 +201,135 @@ function readPost(relativePath: string): Post {
     month,
     slug,
     url: PATH.post(year, month, slug),
-    categoryLabel: getCategoryLabel(frontmatter.category),
-    subcategoryLabel: getSubcategoryLabel(
-      frontmatter.category,
-      frontmatter.subcategory,
-    ),
-    readingMinutes: estimateReadingMinutes(content),
     content,
   };
 }
 
-const isVisible = (post: PostMeta) =>
-  !post.draft || process.env.NODE_ENV !== 'production';
+function readTranslation(relativePath: string): PostTranslation {
+  const raw = fs.readFileSync(path.join(POSTS_DIR, relativePath), 'utf8');
+  const { data, content } = matter(raw);
+  // Date, category, tags and series are shared with the original; set them there
+  const extra = Object.keys(data).find((key) => !TRANSLATION_KEYS.has(key));
+  if (extra !== undefined) {
+    throw new Error(
+      `[posts] ${relativePath}: "${extra}" belongs in the original post; a translation only sets ${[...TRANSLATION_KEYS].join(', ')}`,
+    );
+  }
+  return {
+    title: requireString(data, 'title', relativePath),
+    description: requireString(data, 'description', relativePath),
+    content,
+    draft: data.draft === true,
+  };
+}
 
-/** All posts, newest first. Drafts are shown only in development. */
-export const getAllPosts = cache((): Post[] =>
-  listPostFiles()
-    .map(readPost)
-    .filter(isVisible)
+const isPublished = (item: { draft?: boolean }) =>
+  !item.draft || process.env.NODE_ENV !== 'production';
+
+/** Reads every post file once: originals, plus translations keyed by post URL and locale. */
+const loadSources = cache(() => {
+  const originals: PostSource[] = [];
+  const translations = new Map<string, Map<Locale, PostTranslation>>();
+
+  for (const file of listPostFiles()) {
+    const original = ORIGINAL_FILE.exec(file);
+    if (original) {
+      originals.push(readSource(file, original.slice(1)));
+      continue;
+    }
+    const translation = TRANSLATION_FILE.exec(file);
+    if (translation) {
+      const [, year, month, slug, locale] = translation;
+      if (!isLocale(locale) || locale === ORIGINAL_LOCALE) {
+        throw new Error(
+          `[posts] ${file}: "${locale}" is not a translation locale (use ${routing.locales.filter((l) => l !== ORIGINAL_LOCALE).join(' | ')})`,
+        );
+      }
+      const url = PATH.post(year, month, slug);
+      const byLocale = translations.get(url) ?? new Map();
+      byLocale.set(locale, readTranslation(file));
+      translations.set(url, byLocale);
+      continue;
+    }
+    throw new Error(
+      `[posts] ${file}: must live at YYYY/MM/<kebab-case-slug>.mdx (translations: <slug>.<locale>.mdx)`,
+    );
+  }
+
+  // A translation without its original would never be reachable
+  const urls = new Set(originals.map((post) => post.url));
+  for (const url of translations.keys()) {
+    if (!urls.has(url)) {
+      throw new Error(`[posts] translation of ${url} has no original post`);
+    }
+  }
+
+  return { originals, translations };
+});
+
+/** Applies a locale to a source: its translation if published, and labels in that locale. */
+function toLocalized(
+  source: PostSource,
+  locale: Locale,
+  translations: Map<Locale, PostTranslation> | undefined,
+): Post {
+  const published = [...(translations ?? [])].filter(([, t]) => isPublished(t));
+  const translation =
+    locale === ORIGINAL_LOCALE
+      ? undefined
+      : published.find(([lang]) => lang === locale)?.[1];
+  const lang = translation ? locale : ORIGINAL_LOCALE;
+  const content = translation?.content ?? source.content;
+
+  return {
+    ...source,
+    title: translation?.title ?? source.title,
+    description: translation?.description ?? source.description,
+    content,
+    lang,
+    languages: [ORIGINAL_LOCALE, ...published.map(([l]) => l)],
+    categoryLabel: getCategoryLabel(source.category, locale),
+    subcategoryLabel: getSubcategoryLabel(
+      source.category,
+      source.subcategory,
+      locale,
+    ),
+    readingMinutes: estimateReadingMinutes(content, lang),
+  };
+}
+
+/** All posts seen from a locale, newest first. Drafts are shown only in development. */
+export const getAllPosts = cache((locale: Locale): Post[] => {
+  const { originals, translations } = loadSources();
+  return originals
+    .filter(isPublished)
+    .map((source) => toLocalized(source, locale, translations.get(source.url)))
     .toSorted(
       (a, b) => b.date.localeCompare(a.date) || a.slug.localeCompare(b.slug),
-    ),
-);
+    );
+});
 
 /** Same as getAllPosts without the MDX body, for lists. */
-export const getAllPostMeta = cache((): PostMeta[] =>
-  getAllPosts().map(({ content: _content, ...meta }) => meta),
+export const getAllPostMeta = cache((locale: Locale): PostMeta[] =>
+  getAllPosts(locale).map(({ content: _content, ...meta }) => meta),
 );
 
 export const getPost = cache(
-  (year: string, month: string, slug: string): Post | undefined =>
-    getAllPosts().find(
+  (
+    locale: Locale,
+    year: string,
+    month: string,
+    slug: string,
+  ): Post | undefined =>
+    getAllPosts(locale).find(
       (post) =>
         post.year === year && post.month === month && post.slug === slug,
     ),
 );
 
 /** Previous (older) and next (newer) posts around the given one. */
-export function getAdjacentPosts(post: PostMeta) {
-  const posts = getAllPostMeta();
+export function getAdjacentPosts(locale: Locale, post: PostMeta) {
+  const posts = getAllPostMeta(locale);
   const index = posts.findIndex((item) => item.url === post.url);
   return {
     newer: index > 0 ? posts[index - 1] : undefined,
@@ -224,8 +338,8 @@ export function getAdjacentPosts(post: PostMeta) {
 }
 
 /** Posts in the same series, oldest first (part 1 → part N). */
-export function getSeriesPosts(series: string): PostMeta[] {
-  return getAllPostMeta()
+export function getSeriesPosts(locale: Locale, series: string): PostMeta[] {
+  return getAllPostMeta(locale)
     .filter((post) => post.series === series)
     .toReversed();
 }
@@ -251,7 +365,7 @@ export function toSeriesSlug(name: string) {
 export const getAllSeries = cache((): SeriesSummary[] => {
   const map = new Map<string, SeriesSummary>();
   // Posts are newest first, so the first hit of each series is its latest post
-  for (const post of getAllPostMeta()) {
+  for (const post of getAllPostMeta(ORIGINAL_LOCALE)) {
     if (!post.series) continue;
     const entry = map.get(post.series);
     if (entry) entry.count += 1;
@@ -287,7 +401,7 @@ export const getAllSeries = cache((): SeriesSummary[] => {
 /** Every tag with its post count, most used first. */
 export const getAllTags = cache((): { tag: string; count: number }[] => {
   const counts = new Map<string, number>();
-  for (const post of getAllPostMeta()) {
+  for (const post of getAllPostMeta(ORIGINAL_LOCALE)) {
     // A tag repeated within one post still counts once
     for (const tag of new Set(post.tags)) {
       counts.set(tag, (counts.get(tag) ?? 0) + 1);

@@ -1,5 +1,8 @@
+import { useTranslations } from 'next-intl';
+import { usePostLang } from '@/hooks/usePostLang';
 import { Link } from '@/i18n/navigation';
 import type { PostMeta } from '@/lib/posts';
+import { PostLangBadge } from './PostLangBadge';
 
 type PostRowProps = {
   post: PostMeta;
@@ -11,6 +14,9 @@ type PostRowProps = {
  * @returns Link to the post detail
  */
 export function PostRow({ post }: PostRowProps) {
+  const t = useTranslations('Common');
+  const { langAttr } = usePostLang(post.lang);
+
   return (
     <Link
       href={post.url}
@@ -23,10 +29,16 @@ export function PostRow({ post }: PostRowProps) {
         {post.date}
       </time>
       <div>
-        <h3 className="text-[19px] leading-[1.45] font-semibold tracking-[-0.02em]">
+        <h3
+          lang={langAttr}
+          className="text-[19px] leading-[1.45] font-semibold tracking-[-0.02em]"
+        >
           {post.title}
         </h3>
-        <p className="mt-1.5 text-[15px] leading-[1.7] text-muted">
+        <p
+          lang={langAttr}
+          className="mt-1.5 text-[15px] leading-[1.7] text-muted"
+        >
           {post.description}
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-xs">
@@ -41,7 +53,10 @@ export function PostRow({ post }: PostRowProps) {
               {tag}
             </span>
           ))}
-          <span className="py-0.5 text-muted">· {post.readingMinutes}분</span>
+          <span className="py-0.5 text-muted">
+            · {t('minutes', { minutes: post.readingMinutes })}
+          </span>
+          <PostLangBadge lang={post.lang} />
         </div>
       </div>
       <span

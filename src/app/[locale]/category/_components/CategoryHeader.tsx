@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useCategory } from '../_hooks/useCategory';
 
 type CategoryHeaderProps = {
@@ -11,6 +12,7 @@ type CategoryHeaderProps = {
  * @returns Category title with its post count
  */
 export function CategoryHeader({ category, subcategory }: CategoryHeaderProps) {
+  const t = useTranslations('Common');
   const { title, posts } = useCategory(category, subcategory);
 
   return (
@@ -21,7 +23,9 @@ export function CategoryHeader({ category, subcategory }: CategoryHeaderProps) {
       <h1 className="mt-3 text-[34px] font-bold tracking-[-0.03em] sm:text-[42px]">
         {title}
       </h1>
-      <p className="mt-3 font-mono text-sm text-muted">{posts.length}개의 글</p>
+      <p className="mt-3 font-mono text-sm text-muted">
+        {t('postCount', { count: posts.length })}
+      </p>
     </header>
   );
 }

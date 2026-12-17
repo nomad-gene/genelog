@@ -1,9 +1,17 @@
 import { ImageResponse } from 'next/og';
+import type { Locale } from '@/i18n/routing';
 import { SITE_CONFIG } from './site';
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
 type FontWeight = 400 | 500 | 700;
+
+/** Sans family whose glyphs cover each language (Plex KR has no kana/kanji). */
+const SANS_FAMILY: Record<Locale, string> = {
+  ko: 'IBM Plex Sans KR',
+  ja: 'IBM Plex Sans JP',
+  en: 'IBM Plex Sans',
+};
 
 /**
  * Fetches only the glyphs in `text` from Google Fonts (TTF, which satori can read).
@@ -37,6 +45,8 @@ async function loadGoogleFont(
 }
 
 type OgCardInput = {
+  /** Language of the text on the card; picks the font */
+  locale: Locale;
   /** Small mono line above the title, e.g. "개발 / 툴링" */
   eyebrow: string;
   title: string;
@@ -48,14 +58,20 @@ type OgCardInput = {
  * Renders the 1200×630 share card used for Open Graph and Twitter.
  * The layout follows the site: dark background, accent gradient, mono labels.
  */
-export async function renderOgCard({ eyebrow, title, footer }: OgCardInput) {
+export async function renderOgCard({
+  locale,
+  eyebrow,
+  title,
+  footer,
+}: OgCardInput) {
+  const sans = SANS_FAMILY[locale];
   const brand = `~/${SITE_CONFIG.name}`;
   const fonts = (
     await Promise.all([
-      loadGoogleFont('IBM Plex Sans KR', 700, title),
+      loadGoogleFont(sans, 700, title),
       loadGoogleFont('IBM Plex Mono', 500, `${brand}${eyebrow}${footer}`),
-      // Plex Mono has no Hangul; the Korean parts of the mono lines fall back to this
-      loadGoogleFont('IBM Plex Sans KR', 500, `${eyebrow}${footer}`),
+      // Plex Mono has no Hangul or kana; those parts of the mono lines fall back to this
+      loadGoogleFont(sans, 500, `${eyebrow}${footer}`),
     ])
   ).filter((font) => font !== null);
 
@@ -75,7 +91,7 @@ export async function renderOgCard({ eyebrow, title, footer }: OgCardInput) {
         backgroundImage:
           'radial-gradient(circle at 92% 8%, rgba(107,155,255,0.38), transparent 42%), radial-gradient(circle at 78% 110%, rgba(139,92,246,0.30), transparent 46%)',
         color: '#e8e9ec',
-        fontFamily: 'IBM Plex Sans KR',
+        fontFamily: sans,
       }}
     >
       <div

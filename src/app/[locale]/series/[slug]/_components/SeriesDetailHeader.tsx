@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { useSeriesDetail } from '../_hooks/useSeriesDetail';
 
@@ -11,6 +12,7 @@ type SeriesDetailHeaderProps = {
  * @returns Series name, part count and date range
  */
 export function SeriesDetailHeader({ slug }: SeriesDetailHeaderProps) {
+  const t = useTranslations('Common');
   const { series, started, allSeriesHref } = useSeriesDetail(slug);
 
   return (
@@ -25,7 +27,7 @@ export function SeriesDetailHeader({ slug }: SeriesDetailHeaderProps) {
         {series.name}
       </h1>
       <p className="mt-3 font-mono text-sm text-muted">
-        {series.count}편 · {started} ~ {series.updated}
+        {t('parts', { count: series.count })} · {started} ~ {series.updated}
       </p>
     </header>
   );

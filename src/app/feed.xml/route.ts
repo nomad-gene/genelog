@@ -1,4 +1,5 @@
-import { routing } from '@/i18n/routing';
+import { getTranslations } from 'next-intl/server';
+import { ORIGINAL_LOCALE } from '@/i18n/routing';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta } from '@/lib/posts';
 import { absoluteUrl, localizePath } from '@/lib/seo';
@@ -29,9 +30,11 @@ function toRfc822(date: string) {
  * Route Handler
  * @returns feed.xml with links to the default-locale pages
  */
-export function GET() {
-  const posts = getAllPostMeta().slice(0, FEED_SIZE);
-  const locale = routing.defaultLocale;
+export async function GET() {
+  // The feed follows the original language; translations are linked from each post page
+  const locale = ORIGINAL_LOCALE;
+  const posts = getAllPostMeta(locale).slice(0, FEED_SIZE);
+  const t = await getTranslations({ locale, namespace: 'Site' });
   const home = absoluteUrl(localizePath(locale, PATH.home));
 
   const items = posts
@@ -56,7 +59,7 @@ ${categories}
   <channel>
     <title>${xml(SITE_CONFIG.name)}</title>
     <link>${xml(home)}</link>
-    <description>${xml(SITE_CONFIG.description)}</description>
+    <description>${xml(t('description'))}</description>
     <language>${locale}</language>
     <atom:link href="${xml(absoluteUrl(PATH.feed))}" rel="self" type="application/rss+xml" />
 ${posts[0] ? `    <lastBuildDate>${toRfc822(posts[0].date)}</lastBuildDate>\n` : ''}${items}

@@ -1,5 +1,7 @@
 import type { Metadata } from 'next';
+import { useLocale } from 'next-intl';
 import { notFound } from 'next/navigation';
+import { ORIGINAL_LOCALE } from '@/i18n/routing';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta } from '@/lib/posts';
 import { getPageMetadata } from '@/lib/seo';
@@ -14,8 +16,12 @@ function pageHref(page: number) {
   return page === 1 ? PATH.pages : PATH.page(page);
 }
 
+// Every locale lists every post (untranslated ones in the original), so the count is shared
 function getTotalPages() {
-  return Math.max(1, Math.ceil(getAllPostMeta().length / POSTS_PER_PAGE));
+  return Math.max(
+    1,
+    Math.ceil(getAllPostMeta(ORIGINAL_LOCALE).length / POSTS_PER_PAGE),
+  );
 }
 
 /** Page numbers to show: all of them when few, otherwise first, last and current ±1 with gaps. */
@@ -64,7 +70,7 @@ export function getPostsMetadata(page: number): Promise<Metadata> {
  * @returns Posts on the page with pagination links (404 if out of range)
  */
 export function usePosts(page: number) {
-  const allPosts = getAllPostMeta();
+  const allPosts = getAllPostMeta(useLocale());
   const totalPages = getTotalPages();
   if (!Number.isInteger(page) || page < 1 || page > totalPages) notFound();
 

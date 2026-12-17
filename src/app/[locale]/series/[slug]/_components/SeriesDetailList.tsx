@@ -1,3 +1,4 @@
+import { PostLangBadge } from '@/components/post/PostLangBadge';
 import { Link } from '@/i18n/navigation';
 import { useSeriesDetail } from '../_hooks/useSeriesDetail';
 
@@ -25,8 +26,9 @@ export function SeriesDetailList({ slug }: SeriesDetailListProps) {
               {String(index + 1).padStart(2, '0')}
             </span>
             <div>
-              <h2 className="text-[18px] leading-[1.45] font-semibold tracking-[-0.02em] group-hover:text-accent">
+              <h2 className="flex items-center gap-2 text-[18px] leading-[1.45] font-semibold tracking-[-0.02em] group-hover:text-accent">
                 {post.title}
+                <PostLangBadge lang={post.lang} />
               </h2>
               <p className="mt-1.5 text-[15px] leading-[1.7] text-muted">
                 {post.description}

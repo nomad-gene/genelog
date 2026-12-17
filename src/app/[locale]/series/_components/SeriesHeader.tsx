@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useSeries } from '../_hooks/useSeries';
 
 /**
@@ -6,6 +7,7 @@ import { useSeries } from '../_hooks/useSeries';
  * @returns Title with the series count
  */
 export function SeriesHeader() {
+  const t = useTranslations('Series');
   const { series } = useSeries();
 
   return (
@@ -17,7 +19,7 @@ export function SeriesHeader() {
         Series
       </h1>
       <p className="mt-3 font-mono text-sm text-muted">
-        {series.length}개의 시리즈
+        {t('count', { count: series.length })}
       </p>
     </header>
   );

@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
+import { useLocale } from 'next-intl';
+import { getLocale } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import { ORIGINAL_LOCALE } from '@/i18n/routing';
+import type { Locale } from '@/i18n/routing';
 import { compilePost } from '@/lib/mdx';
 import { PATH } from '@/lib/paths';
 import {
@@ -12,15 +16,16 @@ import {
 import { getPageMetadata } from '@/lib/seo';
 
 /** `slug` is the catch-all part after the year: [month, postSlug]. */
-function findPost(year: string, slug: string[]) {
+function findPost(locale: Locale, year: string, slug: string[]) {
   const [month, postSlug, ...rest] = slug;
   if (!month || !postSlug || rest.length > 0) return undefined;
-  return getPost(year, month, postSlug);
+  return getPost(locale, year, month, postSlug);
 }
 
 /** Every post URL, for static generation at build time. */
 export function getPostStaticParams() {
-  return getAllPostMeta().map((post) => ({
+  // Every post exists in every locale (untranslated ones show the original)
+  return getAllPostMeta(ORIGINAL_LOCALE).map((post) => ({
     year: post.year,
     slug: [post.month, post.slug],
   }));
@@ -31,13 +36,15 @@ export async function getPostMetadata(
   year: string,
   slug: string[],
 ): Promise<Metadata> {
-  const post = findPost(year, slug);
+  const post = findPost(await getLocale(), year, slug);
   if (!post) return {};
   return getPageMetadata({
     title: post.title,
     description: post.description,
     path: post.url,
-    image: PATH.ogPost(post.year, post.month, post.slug),
+    // Untranslated locales point search engines at the original instead of a duplicate
+    languages: post.languages,
+    image: PATH.ogPost(post.lang, post.year, post.month, post.slug),
     article: { publishedTime: post.date, tags: post.tags },
   });
 }
@@ -48,11 +55,12 @@ export async function getPostMetadata(
  * @returns The post with its neighbours, series and link targets (404 if missing)
  */
 export function usePost(year: string, slug: string[]) {
-  const post = findPost(year, slug);
+  const locale = useLocale();
+  const post = findPost(locale, year, slug);
   if (!post) notFound();
 
-  const { newer, older } = getAdjacentPosts(post);
-  const seriesPosts = post.series ? getSeriesPosts(post.series) : [];
+  const { newer, older } = getAdjacentPosts(locale, post);
+  const seriesPosts = post.series ? getSeriesPosts(locale, post.series) : [];
   const seriesIndex = seriesPosts.findIndex((item) => item.url === post.url);
 
   return {
@@ -67,12 +75,16 @@ export function usePost(year: string, slug: string[]) {
     categoryHref: PATH.category(post.category),
     subcategoryHref: PATH.subcategory(post.category, post.subcategory),
     tagHref: PATH.tag,
+    /** Shown in the original language because no translation exists yet */
+    originalOnly: post.lang !== locale,
   };
 }
 
-/** Compiled post body and the TOC built from its real heading ids (404 if missing). */
+/** Compiled post body, the TOC built from its real heading ids, and the body's lang when it differs from the page (404 if missing). */
 export async function getPostContent(year: string, slug: string[]) {
-  const post = findPost(year, slug);
+  const locale = await getLocale();
+  const post = findPost(locale, year, slug);
   if (!post) notFound();
-  return compilePost(post.content);
+  const { content, toc } = await compilePost(post.content);
+  return { content, toc, lang: post.lang !== locale ? post.lang : undefined };
 }

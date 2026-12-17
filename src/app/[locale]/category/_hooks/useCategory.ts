@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
+import { useLocale, useTranslations } from 'next-intl';
+import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
+import type { Locale } from '@/i18n/routing';
 import {
   CATEGORIES,
   getCategoryLabel,
@@ -24,10 +27,10 @@ function resolve(category: string, subcategory?: string): Resolved | undefined {
 }
 
 /** "개발" or "개발 · 프레임워크" */
-function getTitle({ category, subcategory }: Resolved) {
-  const label = getCategoryLabel(category);
+function getTitle({ category, subcategory }: Resolved, locale: Locale) {
+  const label = getCategoryLabel(category, locale);
   return subcategory
-    ? `${label} · ${getSubcategoryLabel(category, subcategory)}`
+    ? `${label} · ${getSubcategoryLabel(category, subcategory, locale)}`
     : label;
 }
 
@@ -53,10 +56,12 @@ export async function getCategoryMetadata(
 ): Promise<Metadata> {
   const resolved = resolve(category, subcategory);
   if (!resolved) return {};
-  const title = getTitle(resolved);
+  const locale = await getLocale();
+  const t = await getTranslations('Category');
+  const title = getTitle(resolved, locale);
   return getPageMetadata({
     title,
-    description: `${title} 카테고리의 글`,
+    description: t('description', { title }),
     path: resolved.subcategory
       ? PATH.subcategory(resolved.category, resolved.subcategory)
       : PATH.category(resolved.category),
@@ -69,10 +74,12 @@ export async function getCategoryMetadata(
  * @returns Title, subcategory chips and the matching posts (404 if unknown)
  */
 export function useCategory(category: string, subcategory?: string) {
+  const locale = useLocale();
+  const t = useTranslations('Common');
   const resolved = resolve(category, subcategory);
   if (!resolved) notFound();
 
-  const inCategory = getAllPostMeta().filter(
+  const inCategory = getAllPostMeta(locale).filter(
     (post) => post.category === resolved.category,
   );
   const posts = resolved.subcategory
@@ -82,14 +89,14 @@ export function useCategory(category: string, subcategory?: string) {
   const chips = [
     {
       key: 'all',
-      label: '전체',
+      label: t('all'),
       href: PATH.category(resolved.category),
       count: inCategory.length,
       active: resolved.subcategory === undefined,
     },
     ...getSubcategories(resolved.category).map((sub) => ({
       key: sub,
-      label: getSubcategoryLabel(resolved.category, sub),
+      label: getSubcategoryLabel(resolved.category, sub, locale),
       href: PATH.subcategory(resolved.category, sub),
       count: inCategory.filter((post) => post.subcategory === sub).length,
       active: resolved.subcategory === sub,
@@ -98,7 +105,7 @@ export function useCategory(category: string, subcategory?: string) {
 
   return {
     category: resolved.category,
-    title: getTitle(resolved),
+    title: getTitle(resolved, locale),
     chips,
     posts,
   };

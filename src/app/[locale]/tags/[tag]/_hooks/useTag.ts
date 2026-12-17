@@ -1,4 +1,6 @@
 import type { Metadata } from 'next';
+import { useLocale } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta, getAllTags } from '@/lib/posts';
@@ -19,11 +21,12 @@ export function getTagStaticParams() {
 }
 
 /** Metadata for a tag page. */
-export function getTagMetadata(tagParam: string): Promise<Metadata> {
+export async function getTagMetadata(tagParam: string): Promise<Metadata> {
   const tag = decodeTag(tagParam);
+  const t = await getTranslations('Tags');
   return getPageMetadata({
     title: `#${tag}`,
-    description: `#${tag} 태그가 붙은 글`,
+    description: t('description', { tag }),
     path: PATH.tag(tag),
   });
 }
@@ -35,7 +38,9 @@ export function getTagMetadata(tagParam: string): Promise<Metadata> {
  */
 export function useTag(tagParam: string) {
   const tag = decodeTag(tagParam);
-  const posts = getAllPostMeta().filter((post) => post.tags.includes(tag));
+  const posts = getAllPostMeta(useLocale()).filter((post) =>
+    post.tags.includes(tag),
+  );
   if (posts.length === 0) notFound();
 
   return { tag, posts, allTagsHref: PATH.tags };

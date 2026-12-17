@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { usePosts } from '../_hooks/usePosts';
 
 type PostsHeaderProps = {
@@ -10,6 +11,7 @@ type PostsHeaderProps = {
  * @returns Title with total count and current page
  */
 export function PostsHeader({ page }: PostsHeaderProps) {
+  const t = useTranslations();
   const { totalCount, totalPages } = usePosts(page);
 
   return (
@@ -21,7 +23,8 @@ export function PostsHeader({ page }: PostsHeaderProps) {
         Posts
       </h1>
       <p className="mt-3 font-mono text-sm text-muted">
-        {totalCount}개의 글 · {page} / {totalPages}
+        {t('Common.postCount', { count: totalCount })} ·{' '}
+        {t('Posts.pageOf', { page, total: totalPages })}
       </p>
     </header>
   );

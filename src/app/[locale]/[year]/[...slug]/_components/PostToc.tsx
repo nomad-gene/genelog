@@ -1,3 +1,4 @@
+import { getTranslations } from 'next-intl/server';
 import { getPostContent } from '../_hooks/usePost';
 import { PostTocLinks } from './PostTocLinks';
 
@@ -14,6 +15,7 @@ type PostTocProps = {
  * @returns Collapsible TOC on small screens or a sticky sidebar on large ones
  */
 export async function PostToc({ year, slug, variant }: PostTocProps) {
+  const t = await getTranslations('Post');
   const { toc } = await getPostContent(year, slug);
   if (toc.length === 0) return null;
 
@@ -21,7 +23,7 @@ export async function PostToc({ year, slug, variant }: PostTocProps) {
     return (
       <details className="group mb-10 rounded-xl border border-line bg-card/60 lg:hidden">
         <summary className="flex list-none items-center justify-between px-5 py-3.5 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-          목차
+          {t('toc')}
           <span
             aria-hidden="true"
             className="font-mono text-muted transition-transform group-open:rotate-45"

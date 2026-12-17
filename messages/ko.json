@@ -1,1 +1,68 @@
-{}
+{
+  "Site": {
+    "description": "만들고, 부수고, 배운 것을 남기는 개발 블로그. 개발 노트와 일본에서의 일상.",
+    "intro": "만들고, 부수고, 배운 것을 남기는 개발 블로그. 개발 노트와 일본에서의 일상을 기록합니다."
+  },
+  "Common": {
+    "postCount": "{count}개의 글",
+    "parts": "{count}편",
+    "minutes": "{minutes}분",
+    "empty": "아직 글이 없어요.",
+    "all": "전체",
+    "originalOnly": "한국어로만 있는 글"
+  },
+  "Header": {
+    "openMenu": "메뉴 열기",
+    "closeMenu": "메뉴 닫기",
+    "switchLanguage": "언어 바꾸기",
+    "settings": "설정",
+    "closeSettings": "설정 닫기",
+    "mainNav": "주 메뉴"
+  },
+  "Home": {
+    "picksHint": "직접 고른 글"
+  },
+  "Posts": {
+    "pageOf": "{page} / {total}",
+    "prev": "이전",
+    "next": "다음",
+    "pagination": "페이지 이동"
+  },
+  "Post": {
+    "readingTime": "{minutes}분 읽기",
+    "toc": "목차",
+    "prevPost": "← 이전 글",
+    "nextPost": "다음 글 →",
+    "originalOnly": "이 글은 아직 한국어로만 있어요.",
+    "mermaidError": "다이어그램을 그리지 못했어요"
+  },
+  "Series": {
+    "count": "{count}개의 시리즈",
+    "more": "+{count}편 더",
+    "title": "{name} 시리즈",
+    "description": "{name} 시리즈, 총 {count}편"
+  },
+  "Archive": {
+    "years": "{count}년"
+  },
+  "Tags": {
+    "count": "{count}개의 태그",
+    "description": "#{tag} 태그가 붙은 글",
+    "link": "# 태그 →"
+  },
+  "Category": {
+    "description": "{title} 카테고리의 글"
+  },
+  "About": {
+    "profile": "자세한 소개와 포트폴리오",
+    "github": "코드와 이 블로그의 소스",
+    "comingSoon": "준비 중"
+  },
+  "NotFound": {
+    "title": "페이지를 찾을 수 없어요",
+    "body": "주소가 바뀌었거나 지워진 글일 수 있어요.",
+    "home": "홈으로",
+    "posts": "전체 글",
+    "archive": "아카이브"
+  }
+}

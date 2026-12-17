@@ -1,3 +1,4 @@
+import { useTranslations } from 'next-intl';
 import { useCategoryTabs } from '@/hooks/useCategoryTabs';
 import { Link } from '@/i18n/navigation';
 import type { Category } from '@/lib/categories';
@@ -10,9 +11,10 @@ type CategoryTabsProps = {
 /**
  * Top-level category tabs
  * Server Component
- * @returns All / 개발 / 일상 tabs with post counts and a link to all tags
+ * @returns All / dev / life tabs with post counts and a link to all tags
  */
 export function CategoryTabs({ active }: CategoryTabsProps) {
+  const t = useTranslations('Tags');
   const { tabs, tagsHref } = useCategoryTabs(active);
 
   return (
@@ -45,7 +47,7 @@ export function CategoryTabs({ active }: CategoryTabsProps) {
           href={tagsHref}
           className="ml-auto pt-1 pb-3 font-mono text-[13px] text-muted transition-colors hover:text-accent"
         >
-          # 태그 →
+          {t('link')}
         </Link>
       </div>
     </nav>
