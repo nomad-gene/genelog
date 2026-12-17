@@ -1,10 +1,8 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
-import { useMobileMenu } from '@/hooks/useMobileMenu';
-import { useSettingsPanel } from '@/hooks/useSettingsPanel';
+import { usePopover } from '@/hooks/usePopover';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
 import { Link, usePathname } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
@@ -23,7 +21,7 @@ function LayoutLogo() {
     >
       <span
         aria-hidden="true"
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent font-mono text-sm text-white transition-transform duration-300 group-hover:-rotate-12"
+        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent font-mono text-sm text-background transition-transform duration-300 group-hover:-rotate-12"
       >
         g
       </span>
@@ -46,22 +44,25 @@ function isActivePath(pathname: string, href: string) {
 /**
  * Main navigation
  * Client Component
- * @returns Navigation menu
+ * @returns Desktop links and the mobile bottom sheet
  */
 function LayoutNav() {
-  const { open, toggle, close } = useMobileMenu();
+  const { open, toggle, close, triggerRef, panelRef } = usePopover();
   const pathname = usePathname();
 
   return (
     <>
-      <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
+      <nav
+        aria-label="Main"
+        className="hidden items-center gap-1 text-sm font-medium md:flex"
+      >
         {NAV_LINKS.map((item) => {
           const active = isActivePath(pathname, item.href);
           return (
             <Link
               key={item.href}
               href={item.href}
-              aria-current={active}
+              aria-current={active ? 'page' : undefined}
               className={
                 active
                   ? 'rounded-lg bg-soft px-3 py-2 text-foreground'
@@ -75,13 +76,14 @@ function LayoutNav() {
       </nav>
 
       <button
+        ref={triggerRef}
         type="button"
         onClick={toggle}
-        aria-label="Toggle menu"
+        aria-label={open ? 'Close menu' : 'Open menu'}
         aria-expanded={open}
-        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-sm md:hidden"
+        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-sm text-muted transition-colors hover:bg-soft hover:text-foreground md:hidden"
       >
-        {open ? '✕' : '☰'}
+        <span aria-hidden="true">{open ? '✕' : '☰'}</span>
       </button>
 
       {open
@@ -89,20 +91,27 @@ function LayoutNav() {
             <>
               <button
                 type="button"
-                aria-label="Close menu"
+                tabIndex={-1}
+                aria-hidden="true"
                 onClick={close}
-                className="fixed inset-0 z-40 [animation:backdrop-fade-in_0.2s_ease] bg-black/30 backdrop-blur-sm md:hidden"
+                className="fixed inset-0 z-40 [animation:backdrop-fade-in_0.2s_ease] cursor-default bg-black/30 backdrop-blur-sm md:hidden"
               />
-              <div className="fixed inset-x-0 bottom-0 z-50 [animation:sheet-slide-up_0.25s_ease-out] rounded-t-3xl border-t border-zinc-200 bg-white pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl md:hidden dark:border-zinc-800 dark:bg-zinc-950">
+              <div
+                ref={panelRef}
+                className="fixed inset-x-0 bottom-0 z-50 [animation:sheet-slide-up_0.25s_ease-out] rounded-t-3xl border-t border-line bg-card pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl md:hidden"
+              >
                 <div className="flex justify-center pt-2.5 pb-1">
-                  <span className="h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+                  <span
+                    aria-hidden="true"
+                    className="h-1 w-10 rounded-full bg-line"
+                  />
                 </div>
 
-                <p className="px-6 pt-3 pb-2 text-xs font-medium tracking-wide text-zinc-400 uppercase dark:text-zinc-500">
+                <p className="px-6 pt-3 pb-2 font-mono text-xs tracking-wide text-muted uppercase">
                   Navigation
                 </p>
 
-                <nav className="flex flex-col px-3 pb-2">
+                <nav aria-label="Main" className="flex flex-col px-3 pb-2">
                   {NAV_LINKS.map((item, index) => {
                     const active = isActivePath(pathname, item.href);
                     return (
@@ -110,29 +119,26 @@ function LayoutNav() {
                         key={item.href}
                         href={item.href}
                         onClick={close}
-                        aria-current={active}
+                        aria-current={active ? 'page' : undefined}
                         className={
                           active
-                            ? 'flex items-center gap-3 rounded-2xl bg-zinc-100 px-3 py-3 dark:bg-zinc-900'
-                            : 'flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-900'
+                            ? 'flex items-center gap-3 rounded-2xl bg-soft px-3 py-3'
+                            : 'flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-soft'
                         }
                       >
-                        <span className="w-5 text-xs font-medium text-zinc-400 dark:text-zinc-600">
+                        <span className="w-5 font-mono text-xs text-muted">
                           {String(index + 1).padStart(2, '0')}
                         </span>
-                        <span className="flex-1 text-base font-semibold text-zinc-950 dark:text-zinc-50">
+                        <span className="flex-1 text-base font-semibold text-foreground">
                           {item.label}
                         </span>
                         {active ? (
                           <span
                             aria-hidden="true"
-                            className="h-1.5 w-1.5 rounded-full bg-zinc-950 dark:bg-zinc-50"
+                            className="h-1.5 w-1.5 rounded-full bg-accent"
                           />
                         ) : (
-                          <span
-                            aria-hidden="true"
-                            className="text-zinc-300 dark:text-zinc-700"
-                          >
+                          <span aria-hidden="true" className="text-muted">
                             →
                           </span>
                         )}
@@ -141,11 +147,11 @@ function LayoutNav() {
                   })}
                 </nav>
 
-                <div className="border-t border-zinc-200 p-3 dark:border-zinc-800">
+                <div className="border-t border-line p-3">
                   <button
                     type="button"
                     onClick={close}
-                    className="w-full rounded-2xl bg-zinc-100 py-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-200 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    className="w-full rounded-2xl bg-soft py-3 text-sm font-medium text-muted transition-colors hover:text-foreground"
                   >
                     Close
                   </button>
@@ -168,24 +174,20 @@ const LOCALE_LABEL: Record<string, string> = {
 /**
  * Language switcher
  * Client Component
- * @returns Language switch button
+ * @returns Language button with its dropdown
  */
 function LayoutLocaleSwitcher() {
-  const { activeLocale, locales, pathname, open, toggle, close } =
-    useLocaleSwitcher();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(
-    null,
-  );
-
-  useEffect(() => {
-    if (!open || !triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    setAnchor({
-      top: rect.bottom + 8,
-      right: window.innerWidth - rect.right,
-    });
-  }, [open]);
+  const {
+    activeLocale,
+    locales,
+    pathname,
+    open,
+    toggle,
+    close,
+    triggerRef,
+    panelRef,
+    anchor,
+  } = useLocaleSwitcher();
 
   return (
     <>
@@ -197,8 +199,8 @@ function LayoutLocaleSwitcher() {
         aria-expanded={open}
         className={
           open
-            ? 'flex h-9 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-foreground font-mono text-xs font-medium text-background'
-            : 'flex h-9 w-10 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line font-mono text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-foreground'
+            ? 'flex h-9 w-10 shrink-0 items-center justify-center rounded-lg bg-foreground font-mono text-xs font-medium text-background'
+            : 'flex h-9 w-10 shrink-0 items-center justify-center rounded-lg border border-line font-mono text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-foreground'
         }
       >
         <span
@@ -214,13 +216,15 @@ function LayoutLocaleSwitcher() {
             <>
               <button
                 type="button"
-                aria-label="Close language menu"
+                tabIndex={-1}
+                aria-hidden="true"
                 onClick={close}
                 className="fixed inset-0 z-40 cursor-default"
               />
               <div
+                ref={panelRef}
                 style={{ top: anchor.top, right: anchor.right }}
-                className="fixed z-50 w-32 rounded-2xl border border-zinc-200 bg-white p-1.5 shadow-lg dark:border-zinc-800 dark:bg-zinc-950"
+                className="fixed z-50 w-32 rounded-2xl border border-line bg-card p-1.5 shadow-lg"
               >
                 {locales.map((locale) => {
                   const active = locale === activeLocale;
@@ -230,11 +234,11 @@ function LayoutLocaleSwitcher() {
                       href={pathname}
                       locale={locale}
                       onClick={close}
-                      aria-current={active}
+                      aria-current={active ? 'true' : undefined}
                       className={
                         active
-                          ? 'flex items-center rounded-xl bg-zinc-950 px-3 py-2 text-sm font-medium text-white dark:bg-zinc-50 dark:text-zinc-950'
-                          : 'flex items-center rounded-xl px-3 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-900'
+                          ? 'flex items-center rounded-xl bg-foreground px-3 py-2 font-mono text-sm font-medium text-background'
+                          : 'flex items-center rounded-xl px-3 py-2 font-mono text-sm font-medium text-muted transition-colors hover:bg-soft hover:text-foreground'
                       }
                     >
                       {LOCALE_LABEL[locale] ?? locale.toUpperCase()}
@@ -312,24 +316,11 @@ const THEME_OPTIONS = [
 /**
  * Settings panel
  * Client Component
- * @returns Settings button
+ * @returns Settings button with the Tweaks panel
  */
 function LayoutSettingsPanel() {
-  const { open, toggle, close } = useSettingsPanel();
+  const { open, toggle, close, triggerRef, panelRef, anchor } = usePopover();
   const { mounted, theme, setTheme } = useThemeSettings();
-  const triggerRef = useRef<HTMLButtonElement>(null);
-  const [anchor, setAnchor] = useState<{ top: number; right: number } | null>(
-    null,
-  );
-
-  useEffect(() => {
-    if (!open || !triggerRef.current) return;
-    const rect = triggerRef.current.getBoundingClientRect();
-    setAnchor({
-      top: rect.bottom + 8,
-      right: window.innerWidth - rect.right,
-    });
-  }, [open]);
 
   return (
     <>
@@ -341,8 +332,8 @@ function LayoutSettingsPanel() {
         aria-expanded={open}
         className={
           open
-            ? 'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg bg-foreground text-background'
-            : 'flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-foreground'
+            ? 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-foreground text-background'
+            : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-foreground'
         }
       >
         <svg
@@ -366,54 +357,61 @@ function LayoutSettingsPanel() {
             <>
               <button
                 type="button"
-                aria-label="Close settings"
+                tabIndex={-1}
+                aria-hidden="true"
                 onClick={close}
                 className="fixed inset-0 z-40 cursor-default"
               />
               <div
+                ref={panelRef}
                 style={{ top: anchor.top, right: anchor.right }}
-                className="fixed z-50 w-64 rounded-2xl border border-zinc-200 bg-white p-4 shadow-lg dark:border-zinc-800 dark:bg-zinc-950"
+                className="fixed z-50 w-64 rounded-2xl border border-line bg-card p-4 shadow-lg"
               >
                 <div className="mb-3 flex items-center justify-between">
-                  <p className="text-sm font-semibold text-zinc-950 dark:text-zinc-50">
+                  <p
+                    id="tweaks-title"
+                    className="text-sm font-semibold text-foreground"
+                  >
                     Tweaks
                   </p>
                   <button
                     type="button"
                     onClick={close}
-                    aria-label="Close"
-                    className="flex h-6 w-6 items-center justify-center rounded-full text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-950 dark:hover:bg-zinc-900 dark:hover:text-zinc-50"
+                    aria-label="Close settings"
+                    className="flex h-6 w-6 items-center justify-center rounded-full text-muted transition-colors hover:bg-soft hover:text-foreground"
                   >
-                    ✕
+                    <span aria-hidden="true">✕</span>
                   </button>
                 </div>
 
-                <p className="mb-2 text-xs font-medium tracking-wide text-zinc-400 uppercase dark:text-zinc-500">
-                  Theme
-                </p>
-                <div className="grid grid-cols-3 gap-2">
-                  {THEME_OPTIONS.map((option) => {
-                    const active = mounted && theme === option.value;
-                    return (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => setTheme(option.value)}
-                        aria-current={active}
-                        className={
-                          active
-                            ? 'flex flex-col items-center gap-1.5 rounded-xl border border-zinc-950 bg-zinc-950 px-2 py-3 text-white dark:border-zinc-50 dark:bg-zinc-50 dark:text-zinc-950'
-                            : 'flex flex-col items-center gap-1.5 rounded-xl border border-zinc-200 px-2 py-3 text-zinc-500 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-900'
-                        }
-                      >
-                        {option.icon}
-                        <span className="text-xs font-medium">
-                          {option.label}
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
+                <fieldset>
+                  <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
+                    Theme
+                  </legend>
+                  <div className="grid grid-cols-3 gap-2">
+                    {THEME_OPTIONS.map((option) => {
+                      const active = mounted && theme === option.value;
+                      return (
+                        <button
+                          key={option.value}
+                          type="button"
+                          onClick={() => setTheme(option.value)}
+                          aria-pressed={active}
+                          className={
+                            active
+                              ? 'flex flex-col items-center gap-1.5 rounded-xl border border-foreground bg-foreground px-2 py-3 text-background'
+                              : 'flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-3 text-muted transition-colors hover:bg-soft hover:text-foreground'
+                          }
+                        >
+                          <span aria-hidden="true">{option.icon}</span>
+                          <span className="text-xs font-medium">
+                            {option.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </fieldset>
               </div>
             </>,
             document.body,
