@@ -5,6 +5,7 @@ import { createPortal } from 'react-dom';
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
 import { usePopover } from '@/hooks/usePopover';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
+import { useTweaks } from '@/hooks/useTweaks';
 import { Link, usePathname } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
 import { SITE_CONFIG } from '@/lib/site';
@@ -260,6 +261,23 @@ function LayoutLocaleSwitcher() {
   );
 }
 
+const GRAIN_OPTIONS = [
+  { value: 'off', label: 'Off' },
+  { value: 'on', label: 'On' },
+] as const;
+
+const TILT_OPTIONS = [
+  { value: '0', label: 'Off' },
+  { value: '1', label: 'Low' },
+  { value: '2', label: 'Mid' },
+  { value: '3', label: 'High' },
+] as const;
+
+const SEGMENT_ACTIVE =
+  'rounded-lg border border-foreground bg-foreground px-2 py-1.5 font-mono text-xs font-medium text-background';
+const SEGMENT_IDLE =
+  'rounded-lg border border-line px-2 py-1.5 font-mono text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-foreground';
+
 const THEME_OPTIONS = [
   {
     value: 'light',
@@ -328,6 +346,7 @@ function LayoutSettingsPanel() {
   const t = useTranslations('Header');
   const { open, toggle, close, triggerRef, panelRef, anchor } = usePopover();
   const { mounted, theme, setTheme } = useThemeSettings();
+  const { grain, tilt, setGrain, setTilt } = useTweaks();
 
   return (
     <>
@@ -417,6 +436,48 @@ function LayoutSettingsPanel() {
                         </button>
                       );
                     })}
+                  </div>
+                </fieldset>
+
+                <fieldset className="mt-4">
+                  <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
+                    Grain
+                  </legend>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {GRAIN_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setGrain(option.value)}
+                        aria-pressed={grain === option.value}
+                        className={
+                          grain === option.value ? SEGMENT_ACTIVE : SEGMENT_IDLE
+                        }
+                      >
+                        {option.label}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+
+                <fieldset className="mt-4">
+                  <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
+                    Tilt
+                  </legend>
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {TILT_OPTIONS.map((option) => (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => setTilt(option.value)}
+                        aria-pressed={tilt === option.value}
+                        className={
+                          tilt === option.value ? SEGMENT_ACTIVE : SEGMENT_IDLE
+                        }
+                      >
+                        {option.label}
+                      </button>
+                    ))}
                   </div>
                 </fieldset>
               </div>
