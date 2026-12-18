@@ -34,7 +34,9 @@
     "prevPost": "← 이전 글",
     "nextPost": "다음 글 →",
     "originalOnly": "이 글은 아직 한국어로만 있어요.",
-    "mermaidError": "다이어그램을 그리지 못했어요"
+    "mermaidError": "다이어그램을 그리지 못했어요",
+    "zoomImage": "이미지 크게 보기",
+    "closeImage": "닫기"
   },
   "Series": {
     "count": "{count}개의 시리즈",

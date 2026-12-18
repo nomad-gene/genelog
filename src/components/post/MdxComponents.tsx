@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
+import { MdxImageZoom } from './MdxImageZoom';
 import { MdxMermaid } from './MdxMermaid';
 
 type HeadingProps = ComponentPropsWithoutRef<'h2'>;
@@ -70,20 +71,22 @@ function MdxLink({ href = '', children }: ComponentPropsWithoutRef<'a'>) {
 /**
  * Post body image
  * Server Component
- * @returns Responsive image with optional caption from the alt text
+ * @returns Responsive, click-to-zoom image with optional caption from the alt text
  */
 function MdxImage({ src, alt = '' }: ComponentPropsWithoutRef<'img'>) {
   if (typeof src !== 'string') return null;
   return (
     <span className="my-8 block">
-      <Image
-        src={src}
-        alt={alt}
-        width={1200}
-        height={800}
-        sizes="(min-width: 768px) 46rem, 100vw"
-        className="h-auto w-full rounded-xl border border-line"
-      />
+      <MdxImageZoom src={src} alt={alt}>
+        <Image
+          src={src}
+          alt={alt}
+          width={1200}
+          height={800}
+          sizes="(min-width: 768px) 46rem, 100vw"
+          className="h-auto w-full rounded-xl border border-line"
+        />
+      </MdxImageZoom>
       {alt ? (
         <span className="mt-2 block text-center text-sm text-muted">{alt}</span>
       ) : null}

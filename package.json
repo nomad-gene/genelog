@@ -12,6 +12,7 @@
     "format:check": "oxfmt --check"
   },
   "dependencies": {
+    "@panzoom/panzoom": "^4.6.2",
     "gray-matter": "^4.0.3",
     "katex": "^0.16.47",
     "mermaid": "^12.4.1",
