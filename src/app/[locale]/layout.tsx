@@ -7,8 +7,10 @@ import { ThemeProvider } from '@/components/ThemeProvider';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/seo';
 import { SITE_CONFIG } from '@/lib/site';
+import { TWEAKS_SCRIPT } from '@/lib/tweaks';
 import { LayoutBackdrop } from './_components/LayoutBackdrop';
 import { LayoutFooter } from './_components/LayoutFooter';
+import { LayoutGrain } from './_components/LayoutGrain';
 import { LayoutHeader } from './_components/LayoutHeader';
 import './globals.css';
 
@@ -58,6 +60,10 @@ export default async function LocaleLayout({
       suppressHydrationWarning
       className={`${plexSans.variable} ${plexMono.variable} h-full antialiased`}
     >
+      <head>
+        {/* Applies the grain/tilt cookies to <html> before first paint */}
+        <script dangerouslySetInnerHTML={{ __html: TWEAKS_SCRIPT }} />
+      </head>
       <body className="flex min-h-full flex-col">
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
@@ -65,6 +71,7 @@ export default async function LocaleLayout({
             <LayoutHeader />
             <main className="flex flex-1 flex-col">{children}</main>
             <LayoutFooter />
+            <LayoutGrain />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
