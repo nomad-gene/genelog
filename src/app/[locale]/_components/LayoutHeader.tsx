@@ -390,8 +390,13 @@ function LayoutSettingsPanel() {
               />
               <div
                 ref={panelRef}
-                style={{ top: anchor.top, right: anchor.right }}
-                className="fixed z-50 w-64 rounded-2xl border border-line bg-card p-4 shadow-lg"
+                style={{
+                  top: anchor.top,
+                  right: anchor.right,
+                  // A fixed panel can't be page-scrolled; on short screens it scrolls itself
+                  maxHeight: `calc(100dvh - ${anchor.top}px - 1rem)`,
+                }}
+                className="fixed z-50 w-64 overflow-y-auto overscroll-contain rounded-2xl border border-line bg-card p-4 shadow-lg"
               >
                 <div className="mb-3 flex items-center justify-between">
                   <p
