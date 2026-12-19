@@ -105,14 +105,16 @@ function remarkMermaid() {
 }
 
 /**
- * Remark plugin that marks images inside links (`[![alt](src)](href)`) with
+ * Remark plugin that marks images inside links (`[![alt](src)](href)`,
+ * reference style included) with
  * data-in-link, so MdxImage leaves them as plain images instead of adding a
  * zoom button inside the <a>.
  */
 function remarkLinkedImages() {
   return (tree: MdastNode) => {
     const walk = (node: MdastNode, inLink: boolean) => {
-      if (inLink && node.type === 'image') {
+      // imageReference covers ![alt][ref] used as link content
+      if (inLink && (node.type === 'image' || node.type === 'imageReference')) {
         const data = (node.data ?? {}) as { hProperties?: object };
         node.data = {
           ...data,
