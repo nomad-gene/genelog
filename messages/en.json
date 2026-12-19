@@ -36,7 +36,11 @@
     "originalOnly": "This post is only available in Korean for now.",
     "mermaidError": "Couldn't render this diagram",
     "zoomImage": "View image larger",
-    "closeImage": "Close"
+    "closeImage": "Close",
+    "zoomIn": "Zoom in",
+    "zoomOut": "Zoom out",
+    "zoomReset": "Reset zoom",
+    "zoomHint": "Press + or - to zoom, arrow keys to move, 0 to reset"
   },
   "Series": {
     "count": "{count, plural, one {# series} other {# series}}",

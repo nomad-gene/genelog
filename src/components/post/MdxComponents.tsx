@@ -68,25 +68,38 @@ function MdxLink({ href = '', children }: ComponentPropsWithoutRef<'a'>) {
   );
 }
 
+type MdxImageProps = ComponentPropsWithoutRef<'img'> & {
+  // Set by remarkLinkedImages for images wrapped in a Markdown link
+  'data-in-link'?: boolean;
+};
+
 /**
  * Post body image
  * Server Component
- * @returns Responsive, click-to-zoom image with optional caption from the alt text
+ * @returns Responsive image with optional caption; click-to-zoom unless it sits inside a link
  */
-function MdxImage({ src, alt = '' }: ComponentPropsWithoutRef<'img'>) {
+function MdxImage({ src, alt = '', 'data-in-link': inLink }: MdxImageProps) {
   if (typeof src !== 'string') return null;
+  const image = (
+    <Image
+      src={src}
+      alt={alt}
+      width={1200}
+      height={800}
+      sizes="(min-width: 768px) 46rem, 100vw"
+      className="h-auto w-full rounded-xl border border-line"
+    />
+  );
   return (
     <span className="my-8 block">
-      <MdxImageZoom src={src} alt={alt}>
-        <Image
-          src={src}
-          alt={alt}
-          width={1200}
-          height={800}
-          sizes="(min-width: 768px) 46rem, 100vw"
-          className="h-auto w-full rounded-xl border border-line"
-        />
-      </MdxImageZoom>
+      {/* A button can't go inside <a>; a linked image follows its link instead */}
+      {inLink ? (
+        image
+      ) : (
+        <MdxImageZoom src={src} alt={alt}>
+          {image}
+        </MdxImageZoom>
+      )}
       {alt ? (
         <span className="mt-2 block text-center text-sm text-muted">{alt}</span>
       ) : null}

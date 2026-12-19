@@ -36,7 +36,11 @@
     "originalOnly": "この記事はまだ韓国語のみです。",
     "mermaidError": "図を描画できませんでした",
     "zoomImage": "画像を拡大表示",
-    "closeImage": "閉じる"
+    "closeImage": "閉じる",
+    "zoomIn": "拡大",
+    "zoomOut": "縮小",
+    "zoomReset": "元のサイズ",
+    "zoomHint": "+ / - キーで拡大・縮小、矢印キーで移動、0 キーで元のサイズ"
   },
   "Series": {
     "count": "{count}件のシリーズ",

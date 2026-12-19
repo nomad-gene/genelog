@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import type { ReactNode } from 'react';
+import { type ReactNode, useId } from 'react';
 import { createPortal } from 'react-dom';
 import { useImageZoom } from '@/hooks/useImageZoom';
 
@@ -12,6 +12,9 @@ type MdxImageZoomProps = {
   children: ReactNode;
 };
 
+const CONTROL =
+  'grid size-10 place-items-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70';
+
 /**
  * Click-to-zoom wrapper for a post image
  * Client Component
@@ -19,8 +22,20 @@ type MdxImageZoomProps = {
  */
 export function MdxImageZoom({ src, alt, children }: MdxImageZoomProps) {
   const t = useTranslations('Post');
-  const { open, triggerRef, dialogRef, imageRef, show, close, handleClose } =
-    useImageZoom();
+  const hintId = useId();
+  const {
+    open,
+    triggerRef,
+    dialogRef,
+    imageRef,
+    closeButtonRef,
+    show,
+    close,
+    handleClose,
+    zoomIn,
+    zoomOut,
+    resetZoom,
+  } = useImageZoom();
 
   return (
     <>
@@ -40,27 +55,9 @@ export function MdxImageZoom({ src, alt, children }: MdxImageZoomProps) {
               ref={dialogRef}
               onClose={handleClose}
               aria-label={alt || t('zoomImage')}
+              aria-describedby={hintId}
               className="fixed inset-0 m-0 h-dvh max-h-none w-dvw max-w-none touch-none overflow-hidden bg-transparent p-0 backdrop:bg-black/85"
             >
-              {/* First in order so the dialog focuses it on open */}
-              <button
-                type="button"
-                onClick={close}
-                aria-label={t('closeImage')}
-                className="absolute top-3 right-3 z-10 grid size-10 place-items-center rounded-full bg-black/50 text-white transition-colors hover:bg-black/70"
-              >
-                <svg
-                  viewBox="0 0 24 24"
-                  aria-hidden="true"
-                  className="size-5"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                >
-                  <path d="M6 6l12 12M18 6L6 18" />
-                </svg>
-              </button>
               {/* Backdrop: a click only lands here when the press starts and ends on it, so a pan never closes the viewer */}
               <button
                 type="button"
@@ -80,6 +77,78 @@ export function MdxImageZoom({ src, alt, children }: MdxImageZoomProps) {
                   draggable={false}
                   className="pointer-events-auto h-auto max-h-full w-auto max-w-full select-none"
                 />
+              </div>
+              {/* Keyboard readers' way to zoom; touch and mouse also pinch, wheel and double-click */}
+              <p
+                id={hintId}
+                className="pointer-events-none absolute top-5 left-4 hidden text-xs text-white/60 md:block"
+              >
+                {t('zoomHint')}
+              </p>
+              <div className="absolute top-3 right-3 flex gap-2">
+                <button
+                  type="button"
+                  onClick={zoomOut}
+                  aria-label={t('zoomOut')}
+                  className={CONTROL}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="M5 12h14" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={zoomIn}
+                  aria-label={t('zoomIn')}
+                  className={CONTROL}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="M12 5v14M5 12h14" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  onClick={resetZoom}
+                  aria-label={t('zoomReset')}
+                  className={`${CONTROL} font-mono text-xs`}
+                >
+                  1×
+                </button>
+                <button
+                  ref={closeButtonRef}
+                  type="button"
+                  onClick={close}
+                  aria-label={t('closeImage')}
+                  className={CONTROL}
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    className="size-5"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
               </div>
               {alt ? (
                 <p className="pointer-events-none absolute inset-x-0 bottom-4 px-6 text-center text-sm text-white/80">
