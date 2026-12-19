@@ -23,7 +23,7 @@ type HastNode = {
   children?: HastNode[];
 };
 
-// Minimal mdast shapes; only what the mermaid plugin reads and writes
+// Minimal mdast shapes; only what the remark plugins read and write
 type MdastNode = {
   type: string;
   lang?: string | null;
@@ -104,6 +104,31 @@ function remarkMermaid() {
   };
 }
 
+/**
+ * Remark plugin that marks images inside links (`[![alt](src)](href)`,
+ * reference style included) with
+ * data-in-link, so MdxImage leaves them as plain images instead of adding a
+ * zoom button inside the <a>.
+ */
+function remarkLinkedImages() {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode, inLink: boolean) => {
+      // imageReference covers ![alt][ref] used as link content
+      if (inLink && (node.type === 'image' || node.type === 'imageReference')) {
+        const data = (node.data ?? {}) as { hProperties?: object };
+        node.data = {
+          ...data,
+          hProperties: { ...data.hProperties, dataInLink: true },
+        };
+      }
+      const childInLink =
+        inLink || node.type === 'link' || node.type === 'linkReference';
+      node.children?.forEach((child) => walk(child, childInLink));
+    };
+    walk(tree, false);
+  };
+}
+
 /** Compiles a post body once per request and returns the rendered content with its TOC. */
 export const compilePost = cache(async (source: string) => {
   const toc: TocItem[] = [];
@@ -112,7 +137,12 @@ export const compilePost = cache(async (source: string) => {
     components: mdxComponents,
     options: {
       mdxOptions: {
-        remarkPlugins: [remarkGfm, remarkMath, remarkMermaid],
+        remarkPlugins: [
+          remarkGfm,
+          remarkMath,
+          remarkMermaid,
+          remarkLinkedImages,
+        ],
         rehypePlugins: [
           rehypeSlug,
           rehypeCollectToc(toc),
