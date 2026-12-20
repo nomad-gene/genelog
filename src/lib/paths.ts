@@ -16,6 +16,7 @@ export const PATH = {
   ogDefault: '/og',
   ogPost: (locale: string, year: string, month: string, slug: string) =>
     `/og/${locale}/${year}/${month}/${slug}`,
+  searchIndex: (locale: string) => `/search-index/${locale}`,
   category: (category: Category) => `/category/${category}`,
   subcategory: (category: Category, subcategory: Subcategory) =>
     `/category/${category}/${subcategory}`,

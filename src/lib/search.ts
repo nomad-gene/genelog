@@ -1,0 +1,94 @@
+import type { Options, SearchOptions } from 'minisearch';
+
+/** Fields stored in the index and returned with each hit. */
+export type SearchDoc = {
+  id: string;
+  title: string;
+  description: string;
+  date: string;
+  tags: string[];
+  category: string;
+  body: string;
+};
+
+export type SearchHit = Pick<
+  SearchDoc,
+  'id' | 'title' | 'description' | 'date'
+>;
+
+// Scripts where words run together (Japanese) or a word carries its
+// particles and compounds (Korean "리액트를", "타입스크립트")
+const CJK_RUN =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}ー]+/u;
+const CJK_SPLIT = new RegExp(`(${CJK_RUN.source})`, 'u');
+const WORD = /[\p{L}\p{N}]+/gu;
+
+/**
+ * Splits text into search terms, the same way for documents and queries.
+ * Latin and other spaced scripts become words. Han, kana and Hangul runs become
+ * overlapping two-character pieces, so any part of a word can be found:
+ * "타입스크립트를" → 타입, 입스, 스크, 크립, 립트, 트를 — and "스크립트" matches it.
+ */
+export function tokenize(text: string): string[] {
+  const terms: string[] = [];
+  for (const [word] of text.matchAll(WORD)) {
+    for (const part of word.split(CJK_SPLIT)) {
+      if (!part) continue;
+      if (!CJK_RUN.test(part) || part.length < 3) {
+        terms.push(part);
+        continue;
+      }
+      for (let i = 0; i < part.length - 1; i++) {
+        terms.push(part.slice(i, i + 2));
+      }
+    }
+  }
+  return terms;
+}
+
+const SEARCH_OPTIONS: SearchOptions = {
+  boost: { title: 4, tags: 3, category: 2, description: 2 },
+  // Lets a partial last word ("oxl", or one CJK character) match while typing
+  prefix: true,
+  fuzzy: (term) => (term.length >= 4 ? 0.2 : false),
+  // Every term must match, so adding words narrows the results
+  combineWith: 'AND',
+};
+
+/** Shared by the build-time index route and the client that loads it. */
+export const SEARCH_INDEX_OPTIONS: Options<SearchDoc> = {
+  fields: ['title', 'description', 'tags', 'category', 'body'],
+  storeFields: ['title', 'description', 'date'],
+  // tags is an array; join it so the tokenizer sees one string
+  extractField: (doc, field) => {
+    const value = doc[field as keyof SearchDoc];
+    return Array.isArray(value) ? value.join(' ') : value;
+  },
+  tokenize,
+  searchOptions: SEARCH_OPTIONS,
+};
+
+/** Results shown per query. */
+export const SEARCH_LIMIT = 8;
+
+/** MDX body as plain text: no code, JSX, math, links or markdown symbols. */
+export function toSearchText(mdx: string): string {
+  return (
+    mdx
+      // Fenced code blocks (```lang ... ```) and display math ($$ ... $$)
+      .replace(/^(```|~~~)[\s\S]*?^\1/gm, ' ')
+      // Display math: $$ on its own lines, so a `$$` in inline code isn't taken as one
+      .replace(/^\$\$\s*$[\s\S]*?^\$\$\s*$/gm, ' ')
+      // Inline math ($...$); skips \$ (a literal dollar) and `$$` in inline code
+      .replace(/(?<![\\$`])\$[^$`\n]+?(?<!\\)\$(?!\$)/g, ' ')
+      // import/export lines
+      .replace(/^(import|export)\s.*$/gm, ' ')
+      // JSX/HTML tags (their text children stay)
+      .replace(/<\/?[A-Za-z][^>]*>/g, ' ')
+      // Images keep their alt text, links their label
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/[#>*_~`|$\\[\]]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim()
+  );
+}

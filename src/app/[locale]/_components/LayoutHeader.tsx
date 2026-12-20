@@ -9,6 +9,7 @@ import { useTweaks } from '@/hooks/useTweaks';
 import { Link, usePathname } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
 import { SITE_CONFIG } from '@/lib/site';
+import { LayoutSearch } from './LayoutSearch';
 
 /**
  * Site logo
@@ -537,6 +538,7 @@ export function LayoutHeader() {
             className="hidden h-5 w-px bg-line md:block"
           />
           <div className="flex items-center gap-1.5">
+            <LayoutSearch />
             <LayoutLocaleSwitcher />
             <LayoutSettingsPanel />
             <LayoutGithubLink />

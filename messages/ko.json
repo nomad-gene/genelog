@@ -70,5 +70,15 @@
     "home": "홈으로",
     "posts": "전체 글",
     "archive": "아카이브"
+  },
+  "Search": {
+    "open": "검색",
+    "close": "검색 닫기",
+    "placeholder": "글 검색…",
+    "loading": "검색 준비 중…",
+    "error": "검색을 불러오지 못했어요. 다시 열어 주세요.",
+    "empty": "“{query}”에 맞는 글이 없어요",
+    "count": "{count}개 결과",
+    "hint": "↑↓ 이동 · Enter 열기 · Esc 닫기"
   }
 }

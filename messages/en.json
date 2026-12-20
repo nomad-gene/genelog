@@ -70,5 +70,15 @@
     "home": "Home",
     "posts": "All posts",
     "archive": "Archive"
+  },
+  "Search": {
+    "open": "Search",
+    "close": "Close search",
+    "placeholder": "Search posts…",
+    "loading": "Preparing search…",
+    "error": "Couldn't load search. Please open it again.",
+    "empty": "No posts match “{query}”",
+    "count": "{count, plural, one {# result} other {# results}}",
+    "hint": "↑↓ move · Enter open · Esc close"
   }
 }
