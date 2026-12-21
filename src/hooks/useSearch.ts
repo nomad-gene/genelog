@@ -71,6 +71,8 @@ export function useSearch() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLUListElement>(null);
+  // Where focus was when search opened (a shortcut can open it from anywhere)
+  const returnFocusRef = useRef<HTMLElement | null>(null);
 
   const trimmed = query.trim();
   const results: SearchHit[] =
@@ -121,6 +123,9 @@ export function useSearch() {
     const dialog = dialogRef.current;
     if (!open || !dialog) return;
 
+    const opener = document.activeElement;
+    returnFocusRef.current =
+      opener instanceof HTMLElement && opener !== document.body ? opener : null;
     dialog.showModal();
     // A modal dialog doesn't stop the page behind it from scrolling
     const root = document.documentElement;
@@ -154,7 +159,9 @@ export function useSearch() {
   const handleClose = () => {
     setOpen(false);
     setQuery('');
-    triggerRef.current?.focus();
+    const target = returnFocusRef.current;
+    // Back to where the reader was; the trigger if that is gone or was nothing
+    (target?.isConnected ? target : triggerRef.current)?.focus();
   };
 
   const handleChange = (event: ChangeEvent<HTMLInputElement>) => {

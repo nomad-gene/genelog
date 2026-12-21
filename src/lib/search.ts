@@ -26,21 +26,26 @@ const WORD = /[\p{L}\p{N}]+/gu;
 /**
  * Splits text into search terms, the same way for documents and queries.
  * Latin and other spaced scripts become words. Han, kana and Hangul runs become
- * overlapping two-character pieces, so any part of a word can be found:
- * "타입스크립트를" → 타입, 입스, 스크, 크립, 립트, 트를 — and "스크립트" matches it.
+ * overlapping two-character pieces plus their last character, so any part of a
+ * word can be found: "타입스크립트" → 타입, 입스, 스크, 크립, 립트, 트 — and
+ * "스크립트" or "트" matches it (prefix search covers the other single characters).
  */
 export function tokenize(text: string): string[] {
   const terms: string[] = [];
-  for (const [word] of text.matchAll(WORD)) {
+  // NFC so a decomposed query or post (e.g. pasted from macOS) matches the composed form
+  for (const [word] of text.normalize('NFC').matchAll(WORD)) {
     for (const part of word.split(CJK_SPLIT)) {
       if (!part) continue;
-      if (!CJK_RUN.test(part) || part.length < 3) {
+      if (!CJK_RUN.test(part)) {
         terms.push(part);
         continue;
       }
-      for (let i = 0; i < part.length - 1; i++) {
-        terms.push(part.slice(i, i + 2));
+      // Code points, so a character outside the BMP is never cut in half
+      const chars = Array.from(part);
+      for (let i = 0; i < chars.length - 1; i++) {
+        terms.push(chars[i] + chars[i + 1]);
       }
+      terms.push(chars[chars.length - 1]);
     }
   }
   return terms;
