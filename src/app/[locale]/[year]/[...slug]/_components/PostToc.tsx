@@ -41,9 +41,7 @@ export async function PostToc({ year, slug, variant }: PostTocProps) {
   return (
     <aside className="hidden lg:block">
       <div className="sticky top-24 animate-rise [animation-delay:200ms]">
-        <p className="mb-3 font-mono text-xs tracking-wide text-muted uppercase">
-          On this page
-        </p>
+        <p className="mb-3 font-mono text-xs text-muted"># on this page</p>
         <PostTocLinks items={toc} />
       </div>
     </aside>

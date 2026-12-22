@@ -72,8 +72,9 @@ export function usePost(year: string, slug: string[]) {
     seriesHref: post.series
       ? PATH.seriesDetail(toSeriesSlug(post.series))
       : undefined,
-    /** One link per category level, e.g. 개발 / 언어 / TypeScript */
+    /** One link per category level: slug shown (dev/language/typescript), label as its tooltip */
     categoryCrumbs: post.categoryLabels.map((label, depth) => ({
+      slug: post.category[depth],
       label,
       href: PATH.category(post.category.slice(0, depth + 1)),
     })),

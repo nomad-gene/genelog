@@ -23,20 +23,22 @@ export function PostHeader({ year, slug }: PostHeaderProps) {
     <header className="max-w-[46rem] animate-rise">
       <nav
         aria-label="Category"
-        className="flex items-center gap-2 text-[13px] font-medium text-muted"
+        className="flex flex-wrap items-center font-mono text-[13px] text-muted"
       >
+        <span aria-hidden="true">~/</span>
         {categoryCrumbs.map((crumb, index) => (
           <Fragment key={crumb.href}>
             {index > 0 ? <span aria-hidden="true">/</span> : null}
             <Link
               href={crumb.href}
+              title={crumb.label}
               className={
                 index === categoryCrumbs.length - 1
                   ? 'text-accent transition-opacity hover:opacity-75'
                   : 'transition-colors hover:text-accent'
               }
             >
-              {crumb.label}
+              {crumb.slug}
             </Link>
           </Fragment>
         ))}

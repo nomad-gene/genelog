@@ -9,8 +9,25 @@ import { CategoryTree } from './CategoryTree';
 type CategorySidebarProps = {
   /** Category page being viewed, highlighted and unfolded in the tree */
   active?: CategoryPath;
+  /** Width where the sidebar column appears: lg for list pages, xl where a TOC column also needs room */
+  from?: 'lg' | 'xl';
+  /** Collapsible block above the content below that width; off where it would push the content down */
+  mobileBlock?: boolean;
   children: ReactNode;
 };
+
+const LAYOUT = {
+  lg: {
+    row: 'flex flex-col gap-8 lg:flex-row lg:gap-10',
+    block: 'lg:hidden',
+    aside: 'hidden lg:block',
+  },
+  xl: {
+    row: 'flex flex-col gap-8 xl:flex-row xl:gap-10',
+    block: 'xl:hidden',
+    aside: 'hidden xl:block',
+  },
+} as const;
 
 type CategorySidebarBodyProps = {
   active?: CategoryPath;
@@ -64,27 +81,40 @@ function CategorySidebarBody({ active }: CategorySidebarBodyProps) {
 /**
  * Page body with the category sidebar
  * Server Component
- * @returns Foldable sidebar on the left (lg and up) or a collapsible block on top (below lg), then the page content
+ * @returns Foldable sidebar on the left from the given width (or a collapsible block on top below it), then the page content
  */
-export function CategorySidebar({ active, children }: CategorySidebarProps) {
-  return (
-    <div className="flex flex-col gap-8 lg:flex-row lg:gap-10">
-      <details className="group rounded-xl border border-line bg-card/60 px-4 py-3 lg:hidden">
-        <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-xs text-muted [&::-webkit-details-marker]:hidden">
-          ~/categories
-          <span
-            aria-hidden="true"
-            className="transition-transform group-open:rotate-90"
-          >
-            ›
-          </span>
-        </summary>
-        <div className="mt-3">
-          <CategorySidebarBody active={active} />
-        </div>
-      </details>
+export function CategorySidebar({
+  active,
+  from = 'lg',
+  mobileBlock = true,
+  children,
+}: CategorySidebarProps) {
+  const layout = LAYOUT[from];
 
-      <aside className="hidden w-60 shrink-0 border-r border-line pr-6 transition-[width,padding] duration-300 lg:block sidebar-closed:w-7 sidebar-closed:border-r-0 sidebar-closed:pr-0">
+  return (
+    <div className={layout.row}>
+      {mobileBlock ? (
+        <details
+          className={`group rounded-xl border border-line bg-card/60 px-4 py-3 ${layout.block}`}
+        >
+          <summary className="flex cursor-pointer list-none items-center justify-between font-mono text-xs text-muted [&::-webkit-details-marker]:hidden">
+            ~/categories
+            <span
+              aria-hidden="true"
+              className="transition-transform group-open:rotate-90"
+            >
+              ›
+            </span>
+          </summary>
+          <div className="mt-3">
+            <CategorySidebarBody active={active} />
+          </div>
+        </details>
+      ) : null}
+
+      <aside
+        className={`${layout.aside} w-60 shrink-0 border-r border-line pr-6 transition-[width,padding] duration-300 sidebar-closed:w-7 sidebar-closed:border-r-0 sidebar-closed:pr-0`}
+      >
         <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-x-hidden overflow-y-auto overscroll-contain pb-6">
           <div className="mb-3 flex items-center justify-between gap-2">
             <p className="font-mono text-xs text-muted sidebar-closed:hidden">
