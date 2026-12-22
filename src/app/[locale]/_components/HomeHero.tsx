@@ -2,6 +2,7 @@ import Image from 'next/image';
 import { Link } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
 import { useHome } from '../_hooks/useHome';
+import { HomeHeroRing } from './HomeHeroRing';
 
 /**
  * Home hero
@@ -62,10 +63,7 @@ export function HomeHero() {
             <textPath href="#home-orbit">{orbitText}</textPath>
           </text>
         </svg>
-        <span
-          aria-hidden="true"
-          className="absolute inset-[30px] animate-spin-mid rounded-full bg-[conic-gradient(from_0deg,var(--accent),var(--accent-2),var(--accent-3),var(--accent))]"
-        />
+        <HomeHeroRing />
         <span className="absolute inset-[34px] overflow-hidden rounded-full border-[5px] border-background bg-background">
           <Image
             src={profileImage}
