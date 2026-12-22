@@ -2,110 +2,80 @@ import type { Metadata } from 'next';
 import { useLocale, useTranslations } from 'next-intl';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import type { Locale } from '@/i18n/routing';
 import {
-  CATEGORIES,
-  getCategoryLabel,
-  getSubcategories,
-  getSubcategoryLabel,
-  isCategory,
-  isSubcategoryOf,
+  getAllCategoryPaths,
+  getCategoryChildren,
+  getCategoryLabels,
+  isCategoryPath,
+  isInCategory,
 } from '@/lib/categories';
-import type { Category, Subcategory } from '@/lib/categories';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta } from '@/lib/posts';
 import { getPageMetadata } from '@/lib/seo';
 
-type Resolved = { category: Category; subcategory?: Subcategory };
-
-/** Validates the URL segments against CATEGORY_MAP. */
-function resolve(category: string, subcategory?: string): Resolved | undefined {
-  if (!isCategory(category)) return undefined;
-  if (subcategory === undefined) return { category };
-  if (!isSubcategoryOf(category, subcategory)) return undefined;
-  return { category, subcategory };
-}
-
-/** "개발" or "개발 · 프레임워크" */
-function getTitle({ category, subcategory }: Resolved, locale: Locale) {
-  const label = getCategoryLabel(category, locale);
-  return subcategory
-    ? `${label} · ${getSubcategoryLabel(category, subcategory, locale)}`
-    : label;
-}
-
-/** Every top-level category, for static generation. */
+/** Every category path in the tree, for static generation. */
 export function getCategoryStaticParams() {
-  return CATEGORIES.map((category) => ({ category }));
-}
-
-/** Every category/subcategory pair, for static generation. */
-export function getSubcategoryStaticParams() {
-  return CATEGORIES.flatMap((category) =>
-    getSubcategories(category).map((subcategory) => ({
-      category,
-      subcategory,
-    })),
-  );
+  return getAllCategoryPaths().map((path) => ({ path }));
 }
 
 /** Metadata for a category page. */
-export async function getCategoryMetadata(
-  category: string,
-  subcategory?: string,
-): Promise<Metadata> {
-  const resolved = resolve(category, subcategory);
-  if (!resolved) return {};
+export async function getCategoryMetadata(slugs: string[]): Promise<Metadata> {
+  if (!isCategoryPath(slugs)) return {};
   const locale = await getLocale();
   const t = await getTranslations('Category');
-  const title = getTitle(resolved, locale);
+  const title = getCategoryLabels(slugs, locale).join(' · ');
   return getPageMetadata({
     title,
     description: t('description', { title }),
-    path: resolved.subcategory
-      ? PATH.subcategory(resolved.category, resolved.subcategory)
-      : PATH.category(resolved.category),
+    path: PATH.category(slugs),
   });
 }
 
 /**
  * Category page data
  * Server Hook
- * @returns Title, subcategory chips and the matching posts (404 if unknown)
+ * @returns Title, breadcrumbs, child chips and the matching posts (404 if unknown)
  */
-export function useCategory(category: string, subcategory?: string) {
+export function useCategory(slugs: string[]) {
   const locale = useLocale();
   const t = useTranslations('Common');
-  const resolved = resolve(category, subcategory);
-  if (!resolved) notFound();
+  if (!isCategoryPath(slugs)) notFound();
 
-  const inCategory = getAllPostMeta(locale).filter(
-    (post) => post.category === resolved.category,
-  );
-  const posts = resolved.subcategory
-    ? inCategory.filter((post) => post.subcategory === resolved.subcategory)
-    : inCategory;
+  const allPosts = getAllPostMeta(locale);
+  const countIn = (category: readonly string[]) =>
+    allPosts.filter((post) => isInCategory(post.category, category)).length;
+  const posts = allPosts.filter((post) => isInCategory(post.category, slugs));
+  const labels = getCategoryLabels(slugs, locale);
 
-  const chips = [
-    {
-      key: 'all',
-      label: t('all'),
-      href: PATH.category(resolved.category),
-      count: inCategory.length,
-      active: resolved.subcategory === undefined,
-    },
-    ...getSubcategories(resolved.category).map((sub) => ({
-      key: sub,
-      label: getSubcategoryLabel(resolved.category, sub, locale),
-      href: PATH.subcategory(resolved.category, sub),
-      count: inCategory.filter((post) => post.subcategory === sub).length,
-      active: resolved.subcategory === sub,
-    })),
-  ];
+  // A category with children lists them; a leaf lists its siblings with itself active
+  const base =
+    getCategoryChildren(slugs).length > 0 ? slugs : slugs.slice(0, -1);
+  const chips =
+    base.length === 0
+      ? []
+      : [
+          {
+            key: 'all',
+            label: t('all'),
+            href: PATH.category(base),
+            count: countIn(base),
+            active: base.length === slugs.length,
+          },
+          ...getCategoryChildren(base).map((slug) => {
+            const child = [...base, slug];
+            return {
+              key: slug,
+              label: getCategoryLabels(child, locale).at(-1) ?? slug,
+              href: PATH.category(child),
+              count: countIn(child),
+              active: child.length === slugs.length && slug === slugs.at(-1),
+            };
+          }),
+        ];
 
   return {
-    category: resolved.category,
-    title: getTitle(resolved, locale),
+    top: slugs[0],
+    title: labels.join(' · '),
     chips,
     posts,
   };

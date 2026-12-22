@@ -45,7 +45,6 @@
   --animate-rise: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
   --animate-word-cycle: word-cycle 8s cubic-bezier(0.7, 0, 0.2, 1) infinite;
   --animate-caret: caret 1s steps(1) infinite;
-  --animate-marquee: marquee 40s linear infinite;
   --animate-spin-slow: spin 24s linear infinite;
   --animate-spin-mid: spin 6s linear infinite;
   --animate-wave: wave 2.4s ease-in-out infinite;
@@ -112,12 +111,6 @@ body {
 @keyframes caret {
   50% {
     opacity: 0;
-  }
-}
-
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
   }
 }
 

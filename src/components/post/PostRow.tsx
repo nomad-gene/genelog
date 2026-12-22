@@ -43,7 +43,7 @@ export function PostRow({ post }: PostRowProps) {
         </p>
         <div className="mt-3 flex flex-wrap gap-1.5 font-mono text-xs">
           <span className="rounded-md bg-accent/10 px-2 py-0.5 text-accent">
-            {post.categoryLabel} / {post.subcategoryLabel}
+            {post.categoryLabels.join(' / ')}
           </span>
           {post.tags.map((tag) => (
             <span

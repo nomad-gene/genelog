@@ -40,7 +40,7 @@ export async function GET() {
   const items = posts
     .map((post) => {
       const url = absoluteUrl(localizePath(locale, post.url));
-      const categories = [post.categoryLabel, ...post.tags]
+      const categories = [...post.categoryLabels, ...post.tags]
         .map((name) => `      <category>${xml(name)}</category>`)
         .join('\n');
       return `    <item>

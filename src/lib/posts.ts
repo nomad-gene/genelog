@@ -5,14 +5,12 @@ import { cache } from 'react';
 import { ORIGINAL_LOCALE, isLocale, routing } from '@/i18n/routing';
 import type { Locale } from '@/i18n/routing';
 import {
-  CATEGORIES,
-  getCategoryLabel,
-  getSubcategories,
-  getSubcategoryLabel,
-  isCategory,
-  isSubcategoryOf,
+  MIN_POST_DEPTH,
+  getCategoryChildren,
+  getCategoryLabels,
+  isCategoryPath,
 } from './categories';
-import type { Category, Subcategory } from './categories';
+import type { CategoryPath } from './categories';
 import { PATH } from './paths';
 
 const POSTS_DIR = path.join(process.cwd(), 'content', 'posts');
@@ -34,8 +32,8 @@ export type PostFrontmatter = {
   /** YYYY-MM-DD */
   date: string;
   description: string;
-  category: Category;
-  subcategory: Subcategory;
+  /** Slugs from the top, from `category: dev/language/typescript` */
+  category: CategoryPath;
   tags: string[];
   series?: string;
   pick?: boolean;
@@ -67,9 +65,8 @@ export type PostMeta = Omit<PostSource, 'content'> & {
   lang: Locale;
   /** Every language the post can be read in, original first */
   languages: Locale[];
-  /** Display labels in the viewing locale, e.g. 개발 / 프레임워크 */
-  categoryLabel: string;
-  subcategoryLabel: string;
+  /** Display labels of every category level in the viewing locale, e.g. ['개발', '언어', 'TypeScript'] */
+  categoryLabels: string[];
   readingMinutes: number;
 };
 
@@ -103,18 +100,12 @@ function parseFrontmatter(
   data: Record<string, unknown>,
   file: string,
 ): PostFrontmatter {
-  const category = requireString(data, 'category', file);
-  if (!isCategory(category)) {
+  if (data.subcategory !== undefined) {
     throw new Error(
-      `[posts] ${file}: unknown category "${category}" (use ${CATEGORIES.join(' | ')})`,
+      `[posts] ${file}: "subcategory" was merged into "category"; write the whole path, e.g. category: dev/language/typescript`,
     );
   }
-  const subcategory = requireString(data, 'subcategory', file);
-  if (!isSubcategoryOf(category, subcategory)) {
-    throw new Error(
-      `[posts] ${file}: subcategory "${subcategory}" is not under "${category}" (use ${getSubcategories(category).join(' | ')})`,
-    );
-  }
+  const category = parseCategory(requireString(data, 'category', file), file);
 
   const rawTags = data.tags ?? [];
   if (
@@ -138,7 +129,6 @@ function parseFrontmatter(
     date: toDateString(data.date, file),
     description: requireString(data, 'description', file),
     category,
-    subcategory,
     tags,
     series:
       typeof data.series === 'string'
@@ -148,6 +138,29 @@ function parseFrontmatter(
     thumbnail: parseThumbnail(data.thumbnail, file),
     draft: data.draft === true,
   };
+}
+
+/** "dev/language/typescript" → its slugs, checked against the category tree. */
+function parseCategory(value: string, file: string): CategoryPath {
+  const slugs = value.split('/');
+  if (slugs.length < MIN_POST_DEPTH || !isCategoryPath(slugs)) {
+    // Point at the first level that went wrong and list what is allowed there
+    const depth = slugs.findIndex(
+      (_, index) => !isCategoryPath(slugs.slice(0, index + 1)),
+    );
+    const parent = depth === -1 ? slugs : slugs.slice(0, depth);
+    const options = getCategoryChildren(parent).map((slug) =>
+      [...parent, slug].join('/'),
+    );
+    const hint =
+      options.length > 0
+        ? `use ${options.join(' | ')}`
+        : `"${parent.join('/')}" has no deeper level`;
+    throw new Error(
+      `[posts] ${file}: category "${value}" must be at least "category/subcategory" from the tree (${hint})`,
+    );
+  }
+  return slugs;
 }
 
 /** Thumbnails are files under /public, so the path must start with "/". */
@@ -288,12 +301,7 @@ function toLocalized(
     content,
     lang,
     languages: [ORIGINAL_LOCALE, ...published.map(([l]) => l)],
-    categoryLabel: getCategoryLabel(source.category, locale),
-    subcategoryLabel: getSubcategoryLabel(
-      source.category,
-      source.subcategory,
-      locale,
-    ),
+    categoryLabels: getCategoryLabels(source.category, locale),
     readingMinutes: estimateReadingMinutes(content, lang),
   };
 }

@@ -1,4 +1,4 @@
-import type { Category, Subcategory } from './categories';
+import type { CategoryPath } from './categories';
 
 export const PATH = {
   home: '/',
@@ -17,7 +17,6 @@ export const PATH = {
   ogPost: (locale: string, year: string, month: string, slug: string) =>
     `/og/${locale}/${year}/${month}/${slug}`,
   searchIndex: (locale: string) => `/search-index/${locale}`,
-  category: (category: Category) => `/category/${category}`,
-  subcategory: (category: Category, subcategory: Subcategory) =>
-    `/category/${category}/${subcategory}`,
+  /** e.g. `/category/dev/language/typescript` */
+  category: (path: CategoryPath) => `/category/${path.join('/')}`,
 } as const;

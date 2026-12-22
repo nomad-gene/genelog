@@ -38,7 +38,7 @@ export async function GET(
   const tags = post.tags.slice(0, 3).map((tag) => `#${tag}`);
   return renderOgCard({
     locale,
-    eyebrow: `${post.categoryLabel} / ${post.subcategoryLabel}`,
+    eyebrow: post.categoryLabels.join(' / '),
     title: post.title,
     footer: [post.date, ...tags].join('  '),
   });

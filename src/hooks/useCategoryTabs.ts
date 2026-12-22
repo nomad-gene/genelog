@@ -1,6 +1,5 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { CATEGORIES, getCategoryLabel } from '@/lib/categories';
-import type { Category } from '@/lib/categories';
+import { CATEGORIES, getCategoryLabels } from '@/lib/categories';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta } from '@/lib/posts';
 
@@ -9,7 +8,7 @@ import { getAllPostMeta } from '@/lib/posts';
  * Server Hook
  * @returns "All" plus one tab per category (post counts, active marked) and the tag index link
  */
-export function useCategoryTabs(active?: Category) {
+export function useCategoryTabs(active?: string) {
   const locale = useLocale();
   const t = useTranslations('Common');
   const posts = getAllPostMeta(locale);
@@ -24,9 +23,9 @@ export function useCategoryTabs(active?: Category) {
     },
     ...CATEGORIES.map((category) => ({
       key: category,
-      label: getCategoryLabel(category, locale),
-      href: PATH.category(category),
-      count: posts.filter((post) => post.category === category).length,
+      label: getCategoryLabels([category], locale)[0],
+      href: PATH.category([category]),
+      count: posts.filter((post) => post.category[0] === category).length,
       active: active === category,
     })),
   ];

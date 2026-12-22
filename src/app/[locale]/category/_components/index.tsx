@@ -4,25 +4,22 @@ import { CategoryList } from './CategoryList';
 import { CategoryNav } from './CategoryNav';
 
 type ParentViewComponentProps = {
-  category: string;
-  subcategory?: string;
+  /** Category slugs from the URL, e.g. ['dev', 'language'] */
+  path: string[];
 };
 
 /**
  * Category list view
  * Server Component
- * @returns Header, category tabs, subcategory chips and the post list
+ * @returns Header, category tabs, child category chips and the post list
  */
-export function ParentViewComponent({
-  category,
-  subcategory,
-}: ParentViewComponentProps) {
+export function ParentViewComponent({ path }: ParentViewComponentProps) {
   return (
     <div className="mx-auto w-full max-w-5xl flex-1 px-6 pt-16 pb-24">
-      <CategoryHeader category={category} subcategory={subcategory} />
-      <CategoryNav category={category} subcategory={subcategory} />
-      <CategoryChips category={category} subcategory={subcategory} />
-      <CategoryList category={category} subcategory={subcategory} />
+      <CategoryHeader path={path} />
+      <CategoryNav path={path} />
+      <CategoryChips path={path} />
+      <CategoryList path={path} />
     </div>
   );
 }

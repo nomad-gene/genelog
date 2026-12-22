@@ -1,11 +1,10 @@
 import { useTranslations } from 'next-intl';
 import { useCategoryTabs } from '@/hooks/useCategoryTabs';
 import { Link } from '@/i18n/navigation';
-import type { Category } from '@/lib/categories';
 
 type CategoryTabsProps = {
-  /** Highlighted category; omit for "All" */
-  active?: Category;
+  /** Highlighted top-level category slug; omit for "All" */
+  active?: string;
 };
 
 /**

@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { Fragment } from 'react';
 import { usePostLang } from '@/hooks/usePostLang';
 import { Link } from '@/i18n/navigation';
 import { usePost } from '../_hooks/usePost';
@@ -15,7 +16,7 @@ type PostHeaderProps = {
  */
 export function PostHeader({ year, slug }: PostHeaderProps) {
   const t = useTranslations('Post');
-  const { post, categoryHref, subcategoryHref, tagHref } = usePost(year, slug);
+  const { post, categoryCrumbs, tagHref } = usePost(year, slug);
   const { langAttr } = usePostLang(post.lang);
 
   return (
@@ -24,19 +25,21 @@ export function PostHeader({ year, slug }: PostHeaderProps) {
         aria-label="Category"
         className="flex items-center gap-2 text-[13px] font-medium text-muted"
       >
-        <Link
-          href={categoryHref}
-          className="transition-colors hover:text-accent"
-        >
-          {post.categoryLabel}
-        </Link>
-        <span aria-hidden="true">/</span>
-        <Link
-          href={subcategoryHref}
-          className="text-accent transition-opacity hover:opacity-75"
-        >
-          {post.subcategoryLabel}
-        </Link>
+        {categoryCrumbs.map((crumb, index) => (
+          <Fragment key={crumb.href}>
+            {index > 0 ? <span aria-hidden="true">/</span> : null}
+            <Link
+              href={crumb.href}
+              className={
+                index === categoryCrumbs.length - 1
+                  ? 'text-accent transition-opacity hover:opacity-75'
+                  : 'transition-colors hover:text-accent'
+              }
+            >
+              {crumb.label}
+            </Link>
+          </Fragment>
+        ))}
       </nav>
 
       <h1
