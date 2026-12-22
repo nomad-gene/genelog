@@ -1,6 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
+import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { useHeroRing } from '../_hooks/useHeroRing';
 
 // three.js (~150 KB gzipped) is fetched only when the 3D ring is actually shown
@@ -22,12 +23,15 @@ export function HomeHeroRing() {
       <span
         className={`absolute inset-[30px] animate-spin-mid rounded-full bg-[conic-gradient(from_0deg,var(--accent),var(--accent-2),var(--accent-3),var(--accent))] transition-opacity duration-500 ${showCss ? '' : 'opacity-0'}`}
       />
+      {/* A failed chunk load or GPU setup leaves the CSS ring in place */}
       {mounted && colors ? (
-        <HomeHeroScene
-          colors={colors}
-          visible={visible}
-          onReadyChange={setReady}
-        />
+        <ErrorBoundary>
+          <HomeHeroScene
+            colors={colors}
+            visible={visible}
+            onReadyChange={setReady}
+          />
+        </ErrorBoundary>
       ) : null}
     </span>
   );

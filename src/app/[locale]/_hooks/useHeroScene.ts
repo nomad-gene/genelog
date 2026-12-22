@@ -70,11 +70,30 @@ export function useHeroScene({ colors, onReadyChange }: HeroSceneOptions) {
   );
   useEffect(() => () => geometry.dispose(), [geometry]);
 
-  // Tells the hero to hide the CSS ring once the canvas exists, and to bring it back on unmount
+  // Set after a lost context comes back; cleared by the first frame drawn with it
+  const restoring = useRef(false);
+
+  // Tells the hero to hide the CSS ring once the canvas exists, and to bring it
+  // back on unmount or while the GPU context is lost (the canvas draws nothing then)
   useEffect(() => {
+    const canvas = gl.domElement;
+    const onLost = (event: Event) => {
+      // Lets the browser restore the context later
+      event.preventDefault();
+      onReadyChange(false);
+    };
+    const onRestored = () => {
+      restoring.current = true;
+    };
+    canvas.addEventListener('webglcontextlost', onLost);
+    canvas.addEventListener('webglcontextrestored', onRestored);
     onReadyChange(true);
-    return () => onReadyChange(false);
-  }, [onReadyChange]);
+    return () => {
+      canvas.removeEventListener('webglcontextlost', onLost);
+      canvas.removeEventListener('webglcontextrestored', onRestored);
+      onReadyChange(false);
+    };
+  }, [gl, onReadyChange]);
 
   // The whole window steers the ring, measured from the ring's own centre
   useEffect(() => {
@@ -95,6 +114,10 @@ export function useHeroScene({ colors, onReadyChange }: HeroSceneOptions) {
     const ring = ringRef.current;
     const orbit = orbitRef.current;
     if (!group || !ring || !orbit) return;
+    if (restoring.current) {
+      restoring.current = false;
+      onReadyChange(true);
+    }
     // Spinning the gradient reads like the CSS conic ring, but with depth
     ring.rotation.z -= delta * RING_SPIN;
     orbit.rotation.y += delta * ORBIT_SPIN;

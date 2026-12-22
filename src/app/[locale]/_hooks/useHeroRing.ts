@@ -16,14 +16,13 @@ function subscribeMotion(onChange: () => void) {
 
 let webglSupport: boolean | undefined;
 
-/** Checked once per page; a browser or GPU without WebGL keeps the CSS ring. */
+/** Checked once per page; a browser or GPU without WebGL 2 keeps the CSS ring. */
 function hasWebGL() {
   if (webglSupport === undefined) {
     try {
       const canvas = document.createElement('canvas');
-      webglSupport = Boolean(
-        canvas.getContext('webgl2') ?? canvas.getContext('webgl'),
-      );
+      // three.js dropped WebGL 1, so a WebGL 1-only browser keeps the CSS ring
+      webglSupport = Boolean(canvas.getContext('webgl2'));
     } catch {
       webglSupport = false;
     }
