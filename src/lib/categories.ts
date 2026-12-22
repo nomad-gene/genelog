@@ -1,4 +1,6 @@
+import { routing } from '@/i18n/routing';
 import type { Locale } from '@/i18n/routing';
+import rawTree from '../../content/categories.json';
 
 type Label = Record<Locale, string>;
 
@@ -10,74 +12,78 @@ type CategoryNode = {
 /** A category's slugs from the top, e.g. ['dev', 'language', 'typescript']. */
 export type CategoryPath = readonly string[];
 
-/** Same text in every locale (product names such as TypeScript). */
-const same = (text: string): Label => ({ ko: text, ja: text, en: text });
+/** Deepest level a category may have (category / subcategory / topic). */
+const MAX_DEPTH = 3;
+const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+/** A plain string is the same label in every locale (product names such as TypeScript). */
+function parseLabel(value: unknown, where: string): Label {
+  if (typeof value === 'string' && value.trim() !== '') {
+    return { ko: value, ja: value, en: value };
+  }
+  const missing = routing.locales.filter(
+    (locale) =>
+      !isRecord(value) ||
+      typeof value[locale] !== 'string' ||
+      value[locale].trim() === '',
+  );
+  if (!isRecord(value) || missing.length > 0) {
+    throw new Error(
+      `[categories] ${where}: "label" needs a text or { ${routing.locales.join(', ')} } (missing ${missing.join(', ')})`,
+    );
+  }
+  return value as Label;
+}
+
+/** Checks content/categories.json and turns it into the typed tree. */
+function parseTree(
+  value: unknown,
+  prefix: string[] = [],
+): Record<string, CategoryNode> {
+  const where = prefix.join('/') || 'top level';
+  if (!isRecord(value)) {
+    throw new Error(`[categories] ${where}: expected an object of categories`);
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([slug, node]) => {
+      const path = [...prefix, slug];
+      const at = path.join('/');
+      if (!SLUG.test(slug)) {
+        throw new Error(
+          `[categories] "${at}": slugs are lowercase letters, digits and "-" (they become URLs)`,
+        );
+      }
+      if (!isRecord(node)) {
+        throw new Error(`[categories] "${at}": expected { label, children? }`);
+      }
+      if (node.children !== undefined && path.length >= MAX_DEPTH) {
+        throw new Error(
+          `[categories] "${at}": categories go at most ${MAX_DEPTH} levels deep`,
+        );
+      }
+      return [
+        slug,
+        {
+          label: parseLabel(node.label, `"${at}"`),
+          children:
+            node.children === undefined
+              ? undefined
+              : parseTree(node.children, path),
+        },
+      ];
+    }),
+  );
+}
 
 /**
- * Fixed category tree, up to three levels (category / subcategory / topic).
+ * Fixed category tree from content/categories.json, up to three levels (category / subcategory / topic).
  * Keys are URL slugs (/category/dev/language/typescript); labels are per locale.
  * Topics group posts by subject; product names that come and go belong in tags.
  */
-const CATEGORY_TREE: Record<string, CategoryNode> = {
-  dev: {
-    label: { ko: '개발', ja: '開発', en: 'Development' },
-    children: {
-      language: {
-        label: { ko: '언어', ja: '言語', en: 'Languages' },
-        children: {
-          typescript: { label: same('TypeScript') },
-          javascript: { label: same('JavaScript') },
-        },
-      },
-      framework: {
-        label: { ko: '프레임워크', ja: 'フレームワーク', en: 'Frameworks' },
-        children: {
-          nextjs: { label: same('Next.js') },
-          react: { label: same('React') },
-        },
-      },
-      cloud: {
-        label: { ko: '클라우드', ja: 'クラウド', en: 'Cloud' },
-        children: {
-          aws: { label: same('AWS') },
-          vercel: { label: same('Vercel') },
-        },
-      },
-      cert: {
-        label: { ko: '자격증', ja: '資格', en: 'Certifications' },
-        children: {
-          'saa-c03': { label: same('SAA-C03') },
-        },
-      },
-      tooling: {
-        label: { ko: '툴링', ja: 'ツール', en: 'Tooling' },
-        children: {
-          lint: {
-            label: {
-              ko: '린트·포맷',
-              ja: 'リント・フォーマット',
-              en: 'Lint & format',
-            },
-          },
-          build: { label: { ko: '빌드', ja: 'ビルド', en: 'Build' } },
-          ci: { label: same('CI/CD') },
-          editor: { label: { ko: '에디터', ja: 'エディタ', en: 'Editor' } },
-        },
-      },
-    },
-  },
-  life: {
-    label: { ko: '일상', ja: '日常', en: 'Life' },
-    children: {
-      japan: {
-        label: { ko: '일본 생활', ja: '日本生活', en: 'Life in Japan' },
-      },
-      reading: { label: { ko: '독서', ja: '読書', en: 'Reading' } },
-      movie: { label: { ko: '영화', ja: '映画', en: 'Movies' } },
-      drama: { label: { ko: '드라마', ja: 'ドラマ', en: 'Dramas' } },
-    },
-  },
-};
+const CATEGORY_TREE = parseTree(rawTree);
 
 /** A post must sit at least this deep (category + subcategory). */
 export const MIN_POST_DEPTH = 2;
