@@ -26,7 +26,7 @@ function set<N extends TweakName>(name: N, value: TweakValue<N>) {
 }
 
 /**
- * Film grain and tilt settings
+ * Film grain, tilt and sidebar settings
  * Client Hook
  * @returns Current values (null during SSR/hydration) and setters that persist to cookies
  */
@@ -41,11 +41,18 @@ export function useTweaks() {
     () => read('tilt'),
     () => null,
   );
+  const sidebar = useSyncExternalStore(
+    subscribe,
+    () => read('sidebar'),
+    () => null,
+  );
 
   return {
     grain,
     tilt,
+    sidebar,
     setGrain: (value: TweakValue<'grain'>) => set('grain', value),
     setTilt: (value: TweakValue<'tilt'>) => set('tilt', value),
+    setSidebar: (value: TweakValue<'sidebar'>) => set('sidebar', value),
   };
 }

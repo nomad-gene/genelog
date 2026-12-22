@@ -20,15 +20,15 @@ function LayoutLogo() {
   return (
     <Link
       href={PATH.home}
-      className="group flex items-center gap-2.5 text-lg font-bold tracking-tight"
+      className="group flex items-baseline font-mono text-[17px] font-semibold tracking-tight"
     >
+      {SITE_CONFIG.name}
       <span
         aria-hidden="true"
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-accent font-mono text-sm text-background transition-transform duration-300 group-hover:-rotate-12"
+        className="animate-caret text-accent group-hover:animate-none"
       >
-        g
+        _
       </span>
-      {SITE_CONFIG.name}
     </Link>
   );
 }
@@ -529,7 +529,7 @@ function LayoutGithubLink() {
 export function LayoutHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-background/70 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between px-6">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
         <LayoutLogo />
         <div className="flex items-center gap-3">
           <LayoutNav />

@@ -1,3 +1,4 @@
+import { CategorySidebar } from '@/components/category/CategorySidebar';
 import { CategoryChips } from './CategoryChips';
 import { CategoryHeader } from './CategoryHeader';
 import { CategoryList } from './CategoryList';
@@ -15,11 +16,13 @@ type ParentViewComponentProps = {
  */
 export function ParentViewComponent({ path }: ParentViewComponentProps) {
   return (
-    <div className="mx-auto w-full max-w-5xl flex-1 px-6 pt-16 pb-24">
-      <CategoryHeader path={path} />
-      <CategoryNav path={path} />
-      <CategoryChips path={path} />
-      <CategoryList path={path} />
+    <div className="mx-auto w-full max-w-6xl flex-1 px-6 pt-16 pb-24">
+      <CategorySidebar active={path}>
+        <CategoryHeader path={path} />
+        <CategoryNav path={path} />
+        <CategoryChips path={path} />
+        <CategoryList path={path} />
+      </CategorySidebar>
     </div>
   );
 }

@@ -80,5 +80,11 @@
     "empty": "No posts match “{query}”",
     "count": "{count, plural, one {# result} other {# results}}",
     "hint": "↑↓ move · Enter open · Esc close"
+  },
+  "Sidebar": {
+    "categories": "Categories",
+    "collapse": "Collapse sidebar",
+    "expand": "Expand sidebar",
+    "toggleBranch": "Show or hide items under {name}"
   }
 }

@@ -76,9 +76,10 @@ export function HomeHero() {
         </span>
         <span
           aria-hidden="true"
-          className="absolute right-[26px] bottom-[30px] flex size-11 origin-[70%_70%] animate-wave items-center justify-center rounded-full bg-foreground font-mono text-lg text-background"
+          className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full border border-line bg-card py-1.5 pr-3.5 pl-2.5 font-mono text-xs whitespace-nowrap text-foreground shadow-[0_6px_20px_-6px_rgba(0,0,0,0.25)] transition-colors group-hover:border-accent/40 group-hover:text-accent"
         >
-          hi
+          <span className="size-2 animate-ping-soft rounded-full bg-accent" />
+          about me →
         </span>
       </Link>
     </section>

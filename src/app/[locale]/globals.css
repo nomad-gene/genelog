@@ -3,6 +3,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 /* Set before first paint from the glog-grain cookie (src/lib/tweaks.ts) */
 @custom-variant grain-on (&:where([data-grain='on'] *));
+/* Collapsed category sidebar, also set before first paint (glog-sidebar cookie) */
+@custom-variant sidebar-closed (&:where([data-sidebar='closed'] *));
 
 /* Design tokens (option B "Plain") */
 :root {
@@ -47,7 +49,7 @@
   --animate-caret: caret 1s steps(1) infinite;
   --animate-spin-slow: spin 24s linear infinite;
   --animate-spin-mid: spin 6s linear infinite;
-  --animate-wave: wave 2.4s ease-in-out infinite;
+  --animate-ping-soft: ping-soft 2s ease-out infinite;
   --animate-grain: grain 0.9s steps(6) infinite;
 }
 
@@ -114,19 +116,13 @@ body {
   }
 }
 
-@keyframes wave {
-  0%,
-  60%,
-  100% {
-    transform: rotate(0);
+/* Soft ring spreading out of a status dot */
+@keyframes ping-soft {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent);
   }
-  10%,
-  30% {
-    transform: rotate(14deg);
-  }
-  20%,
-  40% {
-    transform: rotate(-8deg);
+  to {
+    box-shadow: 0 0 0 8px color-mix(in srgb, var(--accent) 0%, transparent);
   }
 }
 
