@@ -27,12 +27,6 @@
           "vercel": { "label": "Vercel" }
         }
       },
-      "cert": {
-        "label": { "ko": "자격증", "ja": "資格", "en": "Certifications" },
-        "children": {
-          "saa-c03": { "label": "SAA-C03" }
-        }
-      },
       "tooling": {
         "label": { "ko": "툴링", "ja": "ツール", "en": "Tooling" },
         "children": {
@@ -50,6 +44,12 @@
           }
         }
       }
+    }
+  },
+  "cert": {
+    "label": { "ko": "자격증", "ja": "資格", "en": "Certifications" },
+    "children": {
+      "saa-c03": { "label": "SAA-C03" }
     }
   },
   "life": {

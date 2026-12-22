@@ -13,7 +13,6 @@ import type { RingColors } from './useHeroRing';
 
 // Radians per second
 const RING_SPIN = 0.9;
-const ORBIT_SPIN = 0.45;
 // Max lean toward the pointer, in radians (~20°)
 const MAX_LEAN = 0.35;
 // Pointer distance (px) from the ring centre that gives the full lean
@@ -52,12 +51,11 @@ type HeroSceneOptions = {
 /**
  * Hero ring animation inside the canvas
  * Client Hook
- * @returns Refs for the tilting group, the spinning ring and the orbit, plus the ring geometry
+ * @returns Refs for the tilting group and the spinning ring, plus the ring geometry
  */
 export function useHeroScene({ colors, onReadyChange }: HeroSceneOptions) {
   const groupRef = useRef<Group>(null);
   const ringRef = useRef<Mesh>(null);
-  const orbitRef = useRef<Group>(null);
   // Pointer offset from the ring centre, -1..1 per axis
   const pointer = useRef({ x: 0, y: 0 });
   const gl = useThree((state) => state.gl);
@@ -112,15 +110,13 @@ export function useHeroScene({ colors, onReadyChange }: HeroSceneOptions) {
   useFrame((_, delta) => {
     const group = groupRef.current;
     const ring = ringRef.current;
-    const orbit = orbitRef.current;
-    if (!group || !ring || !orbit) return;
+    if (!group || !ring) return;
     if (restoring.current) {
       restoring.current = false;
       onReadyChange(true);
     }
     // Spinning the gradient reads like the CSS conic ring, but with depth
     ring.rotation.z -= delta * RING_SPIN;
-    orbit.rotation.y += delta * ORBIT_SPIN;
     const ease = 1 - Math.exp(-LEAN_EASE * delta);
     group.rotation.y +=
       (pointer.current.x * MAX_LEAN - group.rotation.y) * ease;
@@ -128,5 +124,5 @@ export function useHeroScene({ colors, onReadyChange }: HeroSceneOptions) {
       (pointer.current.y * MAX_LEAN - group.rotation.x) * ease;
   });
 
-  return { groupRef, ringRef, orbitRef, geometry, satellite: colors[2] };
+  return { groupRef, ringRef, geometry };
 }
