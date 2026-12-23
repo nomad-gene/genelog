@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { PromptLine } from '@/components/PromptLine';
 import { usePosts } from '../_hooks/usePosts';
 
 type PostsHeaderProps = {
@@ -16,9 +17,7 @@ export function PostsHeader({ page }: PostsHeaderProps) {
 
   return (
     <header className="animate-rise">
-      <p className="font-mono text-xs tracking-wide text-muted uppercase">
-        All posts
-      </p>
+      <PromptLine command={'ls posts/'} />
       <h1 className="mt-3 text-[34px] font-bold tracking-[-0.03em] sm:text-[42px]">
         Posts
       </h1>

@@ -1,4 +1,5 @@
 import { useTranslations } from 'next-intl';
+import { PromptLine } from '@/components/PromptLine';
 import { useCategory } from '../_hooks/useCategory';
 
 type CategoryHeaderProps = {
@@ -13,13 +14,11 @@ type CategoryHeaderProps = {
  */
 export function CategoryHeader({ path }: CategoryHeaderProps) {
   const t = useTranslations('Common');
-  const { title, posts } = useCategory(path);
+  const { title, posts, slugPath } = useCategory(path);
 
   return (
     <header className="animate-rise">
-      <p className="font-mono text-xs tracking-wide text-muted uppercase">
-        Category
-      </p>
+      <PromptLine command={`ls category/${slugPath}`} />
       <h1 className="mt-3 text-[34px] font-bold tracking-[-0.03em] sm:text-[42px]">
         {title}
       </h1>

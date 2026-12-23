@@ -75,6 +75,8 @@ export function useCategory(slugs: string[]) {
 
   return {
     top: slugs[0],
+    /** e.g. "dev/language", for the prompt line */
+    slugPath: slugs.join('/'),
     title: labels.join(' · '),
     chips,
     posts,

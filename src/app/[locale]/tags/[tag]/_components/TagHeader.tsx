@@ -19,9 +19,9 @@ export function TagHeader({ tag: tagParam }: TagHeaderProps) {
     <header className="animate-rise">
       <Link
         href={allTagsHref}
-        className="font-mono text-xs tracking-wide text-muted uppercase transition-colors hover:text-accent"
+        className="font-mono text-xs text-muted transition-colors hover:text-accent"
       >
-        ← All tags
+        ← ~/tags
       </Link>
       <h1 className="mt-3 text-[34px] font-bold tracking-[-0.03em] break-all sm:text-[42px]">
         <span className="text-accent">#</span>

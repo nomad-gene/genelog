@@ -13,11 +13,8 @@ export function AboutLinks() {
       aria-labelledby="about-links"
       className="mt-14 animate-rise [animation-delay:200ms]"
     >
-      <h2
-        id="about-links"
-        className="font-mono text-xs tracking-wide text-muted uppercase"
-      >
-        Links
+      <h2 id="about-links" className="font-mono text-xs text-muted">
+        # links
       </h2>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2">
         {links.map(({ label, description, href }) => {
