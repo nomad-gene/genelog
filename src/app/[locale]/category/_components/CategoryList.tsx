@@ -3,8 +3,8 @@ import { PostRow } from '@/components/post/PostRow';
 import { useCategory } from '../_hooks/useCategory';
 
 type CategoryListProps = {
-  category: string;
-  subcategory?: string;
+  /** Category slugs from the URL, e.g. ['dev', 'language'] */
+  path: string[];
 };
 
 /**
@@ -12,9 +12,9 @@ type CategoryListProps = {
  * Server Component
  * @returns Post rows in the category, or an empty note
  */
-export function CategoryList({ category, subcategory }: CategoryListProps) {
+export function CategoryList({ path }: CategoryListProps) {
   const t = useTranslations('Common');
-  const { posts } = useCategory(category, subcategory);
+  const { posts } = useCategory(path);
 
   if (posts.length === 0) {
     return <p className="mt-12 font-mono text-sm text-muted">{t('empty')}</p>;

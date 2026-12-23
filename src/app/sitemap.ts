@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { ORIGINAL_LOCALE, routing } from '@/i18n/routing';
 import type { Locale } from '@/i18n/routing';
-import { CATEGORIES, getSubcategories } from '@/lib/categories';
+import { getAllCategoryPaths, isInCategory } from '@/lib/categories';
 import { PATH } from '@/lib/paths';
 import { getAllPostMeta, getAllSeries, getAllTags } from '@/lib/posts';
 import { absoluteUrl, getLanguageAlternates, localizePath } from '@/lib/seo';
@@ -28,21 +28,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { path: PATH.tags, lastModified: latest },
     { path: PATH.about },
     // Empty category pages exist but have nothing to index
-    ...CATEGORIES.filter((category) =>
-      posts.some((post) => post.category === category),
-    ).flatMap((category) => [
-      { path: PATH.category(category) },
-      ...getSubcategories(category)
-        .filter((subcategory) =>
-          posts.some(
-            (post) =>
-              post.category === category && post.subcategory === subcategory,
-          ),
-        )
-        .map((subcategory) => ({
-          path: PATH.subcategory(category, subcategory),
-        })),
-    ]),
+    ...getAllCategoryPaths()
+      .filter((category) =>
+        posts.some((post) => isInCategory(post.category, category)),
+      )
+      .map((category) => ({ path: PATH.category(category) })),
     ...getAllSeries().map((series) => ({
       path: PATH.seriesDetail(series.slug),
       lastModified: series.updated,

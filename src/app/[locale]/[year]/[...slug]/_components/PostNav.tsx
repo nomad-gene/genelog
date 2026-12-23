@@ -28,7 +28,10 @@ export function PostNav({ year, slug }: PostNavProps) {
           className="group rounded-xl border border-line p-5 transition-all duration-300 hover:-translate-y-1 hover:border-accent/40"
         >
           <span className="font-mono text-xs text-muted">{t('prevPost')}</span>
-          <span className="mt-2 block leading-snug font-semibold group-hover:text-accent">
+          <span className="mt-2 block font-mono text-xs text-accent">
+            {older.category.join('/')}
+          </span>
+          <span className="mt-1 block leading-snug font-semibold group-hover:text-accent">
             {older.title}
           </span>
         </Link>
@@ -41,7 +44,10 @@ export function PostNav({ year, slug }: PostNavProps) {
           className="group rounded-xl border border-line p-5 text-right transition-all duration-300 hover:-translate-y-1 hover:border-accent/40"
         >
           <span className="font-mono text-xs text-muted">{t('nextPost')}</span>
-          <span className="mt-2 block leading-snug font-semibold group-hover:text-accent">
+          <span className="mt-2 block font-mono text-xs text-accent">
+            {newer.category.join('/')}
+          </span>
+          <span className="mt-1 block leading-snug font-semibold group-hover:text-accent">
             {newer.title}
           </span>
         </Link>

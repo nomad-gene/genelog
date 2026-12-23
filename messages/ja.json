@@ -80,5 +80,11 @@
     "empty": "「{query}」に一致する記事はありません",
     "count": "{count}件",
     "hint": "↑↓ 移動 · Enter 開く · Esc 閉じる"
+  },
+  "Sidebar": {
+    "categories": "カテゴリー",
+    "collapse": "サイドバーを閉じる",
+    "expand": "サイドバーを開く",
+    "toggleBranch": "{name}の下位項目を開閉"
   }
 }

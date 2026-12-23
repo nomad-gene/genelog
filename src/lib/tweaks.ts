@@ -1,11 +1,16 @@
 /**
- * Visual tweaks from the settings panel (film grain, card tilt).
+ * Visual tweaks from the settings panel (film grain, card tilt) and the category sidebar state.
  * Stored in cookies and applied to <html data-grain data-tilt> by a tiny
  * script in <head> before first paint, so static pages stay static and nothing flickers.
  */
 export const TWEAKS = {
   grain: { cookie: 'glog-grain', values: ['off', 'on'], fallback: 'on' },
   tilt: { cookie: 'glog-tilt', values: ['0', '1', '2', '3'], fallback: '1' },
+  sidebar: {
+    cookie: 'glog-sidebar',
+    values: ['open', 'closed'],
+    fallback: 'open',
+  },
 } as const;
 
 export type TweakName = keyof typeof TWEAKS;

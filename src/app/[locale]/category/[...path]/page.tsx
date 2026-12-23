@@ -6,10 +6,10 @@ import {
 } from '../_hooks/useCategory';
 
 type CategoryPageProps = {
-  params: Promise<{ category: string }>;
+  params: Promise<{ path: string[] }>;
 };
 
-// Only categories in CATEGORY_MAP are valid; anything else is a 404
+// Only paths in the category tree are valid; anything else is a 404
 export const dynamicParams = false;
 
 export function generateStaticParams() {
@@ -19,16 +19,16 @@ export function generateStaticParams() {
 export async function generateMetadata({
   params,
 }: CategoryPageProps): Promise<Metadata> {
-  const { category } = await params;
-  return getCategoryMetadata(category);
+  const { path } = await params;
+  return getCategoryMetadata(path);
 }
 
 /**
- * Category route
+ * Category route (any depth)
  * Server Component
- * @returns Posts in a top-level category
+ * @returns Posts in a category, e.g. /category/dev/language/typescript
  */
 export default async function CategoryPage({ params }: CategoryPageProps) {
-  const { category } = await params;
-  return <ParentViewComponent category={category} />;
+  const { path } = await params;
+  return <ParentViewComponent path={path} />;
 }

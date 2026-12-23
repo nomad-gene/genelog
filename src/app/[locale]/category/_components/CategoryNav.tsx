@@ -2,8 +2,8 @@ import { CategoryTabs } from '@/components/post/CategoryTabs';
 import { useCategory } from '../_hooks/useCategory';
 
 type CategoryNavProps = {
-  category: string;
-  subcategory?: string;
+  /** Category slugs from the URL, e.g. ['dev', 'language'] */
+  path: string[];
 };
 
 /**
@@ -11,12 +11,12 @@ type CategoryNavProps = {
  * Server Component
  * @returns Shared category tabs with the current one active
  */
-export function CategoryNav({ category, subcategory }: CategoryNavProps) {
-  const { category: active } = useCategory(category, subcategory);
+export function CategoryNav({ path }: CategoryNavProps) {
+  const { top } = useCategory(path);
 
   return (
     <div className="mt-10 animate-rise [animation-delay:80ms]">
-      <CategoryTabs active={active} />
+      <CategoryTabs active={top} />
     </div>
   );
 }

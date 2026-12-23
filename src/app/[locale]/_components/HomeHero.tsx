@@ -41,6 +41,22 @@ export function HomeHero() {
         <p className="mt-7 max-w-xl animate-rise text-lg leading-[1.75] text-muted [animation-delay:300ms]">
           {intro}
         </p>
+        <Link
+          href={PATH.about}
+          className="group/about mt-8 inline-flex animate-rise items-center gap-2.5 font-mono text-sm text-foreground transition-colors [animation-delay:400ms] hover:text-accent"
+        >
+          <span
+            aria-hidden="true"
+            className="size-2 animate-ping-soft rounded-full bg-accent"
+          />
+          about me
+          <span
+            aria-hidden="true"
+            className="transition-transform duration-300 group-hover/about:translate-x-1"
+          >
+            →
+          </span>
+        </Link>
       </div>
 
       <Link
@@ -73,12 +89,6 @@ export function HomeHero() {
             sizes="180px"
             className="object-cover object-[50%_30%] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-110 group-hover:-rotate-3"
           />
-        </span>
-        <span
-          aria-hidden="true"
-          className="absolute right-[26px] bottom-[30px] flex size-11 origin-[70%_70%] animate-wave items-center justify-center rounded-full bg-foreground font-mono text-lg text-background"
-        >
-          hi
         </span>
       </Link>
     </section>

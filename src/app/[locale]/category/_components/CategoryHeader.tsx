@@ -2,8 +2,8 @@ import { useTranslations } from 'next-intl';
 import { useCategory } from '../_hooks/useCategory';
 
 type CategoryHeaderProps = {
-  category: string;
-  subcategory?: string;
+  /** Category slugs from the URL, e.g. ['dev', 'language'] */
+  path: string[];
 };
 
 /**
@@ -11,9 +11,9 @@ type CategoryHeaderProps = {
  * Server Component
  * @returns Category title with its post count
  */
-export function CategoryHeader({ category, subcategory }: CategoryHeaderProps) {
+export function CategoryHeader({ path }: CategoryHeaderProps) {
   const t = useTranslations('Common');
-  const { title, posts } = useCategory(category, subcategory);
+  const { title, posts } = useCategory(path);
 
   return (
     <header className="animate-rise">

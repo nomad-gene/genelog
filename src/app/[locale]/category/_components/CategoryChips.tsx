@@ -2,17 +2,17 @@ import { Link } from '@/i18n/navigation';
 import { useCategory } from '../_hooks/useCategory';
 
 type CategoryChipsProps = {
-  category: string;
-  subcategory?: string;
+  /** Category slugs from the URL, e.g. ['dev', 'language'] */
+  path: string[];
 };
 
 /**
- * Subcategory chips
+ * Child category chips
  * Server Component
- * @returns All + subcategory links with counts; empty ones get a dashed border
+ * @returns All + child category links with counts; empty ones get a dashed border
  */
-export function CategoryChips({ category, subcategory }: CategoryChipsProps) {
-  const { chips } = useCategory(category, subcategory);
+export function CategoryChips({ path }: CategoryChipsProps) {
+  const { chips } = useCategory(path);
 
   return (
     <ul className="mt-5 flex animate-rise flex-wrap gap-2 [animation-delay:120ms]">

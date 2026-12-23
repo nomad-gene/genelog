@@ -36,7 +36,7 @@ export async function GET(
       description: post.description,
       date: post.date,
       tags: post.tags,
-      category: `${post.categoryLabel} ${post.subcategoryLabel}`,
+      category: post.categoryLabels.join(' '),
       body: toSearchText(post.content),
     })),
   );
