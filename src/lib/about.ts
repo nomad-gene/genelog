@@ -1,3 +1,5 @@
+import { resolveMedia } from './media';
+
 /**
  * Content for the /about page.
  * Kept short on purpose: the full self-introduction lives in a separate app.
@@ -6,6 +8,7 @@ export const ABOUT = {
   // TODO: replace with the real name and role
   name: 'gene',
   role: 'Frontend Developer · Tokyo',
+  profileImage: resolveMedia('media:about/profile.png'),
   // TODO: replace with the real introduction (one entry per locale)
   bio: {
     ko: [

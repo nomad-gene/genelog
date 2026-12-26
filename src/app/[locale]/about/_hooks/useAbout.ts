@@ -34,7 +34,7 @@ export function useAbout() {
     comingSoon: t('comingSoon'),
     stack,
     links,
-    profileImage: SITE_CONFIG.profileImage,
+    profileImage: ABOUT.profileImage,
     profileAlt: `${name} profile`,
   };
 }
