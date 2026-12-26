@@ -12,7 +12,7 @@ export function NotFoundView() {
   const { path, title, body, links } = useNotFound();
 
   return (
-    <div className="mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-6 py-24">
+    <div className="mx-auto flex w-full max-w-6xl flex-1 flex-col justify-center px-6 py-24">
       <div className="animate-rise font-mono text-[13px] leading-[1.9] text-muted">
         <p className="break-all">
           ~/genelog $ <span className="text-accent">cd {path}</span>

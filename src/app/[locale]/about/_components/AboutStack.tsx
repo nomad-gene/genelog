@@ -13,11 +13,8 @@ export function AboutStack() {
       aria-labelledby="about-stack"
       className="mt-14 animate-rise [animation-delay:120ms]"
     >
-      <h2
-        id="about-stack"
-        className="font-mono text-xs tracking-wide text-muted uppercase"
-      >
-        Stack
+      <h2 id="about-stack" className="font-mono text-xs text-muted">
+        # stack
       </h2>
       <dl className="mt-4 border-t border-line">
         {stack.map(({ group, items }) => (

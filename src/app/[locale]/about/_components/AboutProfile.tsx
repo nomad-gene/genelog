@@ -1,4 +1,5 @@
 import Image from 'next/image';
+import { PromptLine } from '@/components/PromptLine';
 import { useAbout } from '../_hooks/useAbout';
 
 /**
@@ -11,9 +12,7 @@ export function AboutProfile() {
 
   return (
     <header className="animate-rise">
-      <p className="font-mono text-xs tracking-wide text-muted uppercase">
-        About
-      </p>
+      <PromptLine command={'cat about.md'} />
       <div className="mt-6 flex items-center gap-5">
         <span className="relative size-20 shrink-0 overflow-hidden rounded-full border border-line sm:size-24">
           <Image

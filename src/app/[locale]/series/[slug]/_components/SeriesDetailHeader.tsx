@@ -19,9 +19,9 @@ export function SeriesDetailHeader({ slug }: SeriesDetailHeaderProps) {
     <header className="animate-rise">
       <Link
         href={allSeriesHref}
-        className="font-mono text-xs tracking-wide text-muted uppercase transition-colors hover:text-accent"
+        className="font-mono text-xs text-muted transition-colors hover:text-accent"
       >
-        ← All series
+        ← ~/series
       </Link>
       <h1 className="mt-3 text-[34px] font-bold tracking-[-0.03em] text-balance sm:text-[42px]">
         {series.name}
