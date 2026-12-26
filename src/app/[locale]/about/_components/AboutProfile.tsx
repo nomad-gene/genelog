@@ -14,13 +14,13 @@ export function AboutProfile() {
     <header className="animate-rise">
       <PromptLine command={'cat about.md'} />
       <div className="mt-6 flex items-center gap-5">
-        <span className="relative size-20 shrink-0 overflow-hidden rounded-full border border-line sm:size-24">
+        <span className="relative size-24 shrink-0 overflow-hidden rounded-full border border-line sm:size-32">
           <Image
             src={profileImage}
             alt={profileAlt}
             fill
-            sizes="96px"
-            className="object-cover object-[50%_30%]"
+            sizes="(min-width: 640px) 136px, 102px"
+            className="object-cover"
           />
         </span>
         <div className="min-w-0">

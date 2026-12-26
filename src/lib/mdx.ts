@@ -7,6 +7,7 @@ import rehypeSlug from 'rehype-slug';
 import remarkGfm from 'remark-gfm';
 import remarkMath from 'remark-math';
 import { mdxComponents } from '@/components/post/MdxComponents';
+import { isMediaRef, resolveMedia } from './media';
 
 export type TocItem = {
   id: string;
@@ -28,6 +29,9 @@ type MdastNode = {
   type: string;
   lang?: string | null;
   value?: string;
+  url?: string;
+  name?: string | null;
+  attributes?: { type: string; name?: string; value?: unknown }[];
   children?: MdastNode[];
   [key: string]: unknown;
 };
@@ -129,6 +133,37 @@ function remarkLinkedImages() {
   };
 }
 
+/**
+ * Remark plugin that resolves `media:` sources against the media bucket:
+ * Markdown images, reference definitions (`[ref]: media:...`) and JSX <img src>.
+ */
+function remarkMedia() {
+  return (tree: MdastNode) => {
+    const walk = (node: MdastNode) => {
+      if (
+        (node.type === 'image' || node.type === 'definition') &&
+        node.url &&
+        isMediaRef(node.url)
+      ) {
+        node.url = resolveMedia(node.url);
+      }
+      if (node.name === 'img') {
+        for (const attr of node.attributes ?? []) {
+          if (
+            attr.name === 'src' &&
+            typeof attr.value === 'string' &&
+            isMediaRef(attr.value)
+          ) {
+            attr.value = resolveMedia(attr.value);
+          }
+        }
+      }
+      node.children?.forEach(walk);
+    };
+    walk(tree);
+  };
+}
+
 /** Compiles a post body once per request and returns the rendered content with its TOC. */
 export const compilePost = cache(async (source: string) => {
   const toc: TocItem[] = [];
@@ -142,6 +177,7 @@ export const compilePost = cache(async (source: string) => {
           remarkMath,
           remarkMermaid,
           remarkLinkedImages,
+          remarkMedia,
         ],
         rehypePlugins: [
           rehypeSlug,

@@ -151,6 +151,27 @@ export function useSearch() {
     };
   }, [open, locale]);
 
+  // Close on a backdrop click. Such a click lands on the <dialog> itself; the press
+  // must start there too, so dragging a selection out of the input doesn't close it.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+
+    let pressedBackdrop = false;
+    const onPointerDown = (event: PointerEvent) => {
+      pressedBackdrop = event.target === dialog;
+    };
+    const onClick = (event: MouseEvent) => {
+      if (pressedBackdrop && event.target === dialog) dialog.close();
+    };
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('click', onClick);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('click', onClick);
+    };
+  }, [open]);
+
   const show = () => setOpen(true);
 
   // Esc and the close button go through dialog.close() → onClose
