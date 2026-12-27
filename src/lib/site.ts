@@ -1,6 +1,6 @@
 export const SITE_CONFIG = {
   name: 'genelog',
-  githubUrl: '#',
+  githubUrl: 'https://github.com/nomad-gene',
   copyrightYear: new Date().getFullYear(),
   profileImage: '/finn02.jpeg',
   motto: {
