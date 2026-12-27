@@ -1,6 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
 import { usePopover } from '@/hooks/usePopover';
@@ -17,17 +18,55 @@ import { LayoutSearch } from './LayoutSearch';
  * @returns Logo link
  */
 function LayoutLogo() {
+  const dotRef = useRef<SVGCircleElement>(null);
+
+  function orbit() {
+    const dot = dotRef.current;
+    if (!dot || dot.getAnimations().length > 0) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    // Finish the orbit even when the pointer leaves the logo early.
+    dot.animate(
+      [{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }],
+      { duration: 800, easing: 'ease-in-out' },
+    );
+  }
+
   return (
     <Link
       href={PATH.home}
-      className="group flex items-baseline font-mono text-[17px] font-semibold tracking-tight"
+      onMouseEnter={orbit}
+      onFocus={orbit}
+      className="group flex shrink-0 items-center gap-2 font-mono text-[17px] font-semibold tracking-tight"
     >
-      {SITE_CONFIG.name}
-      <span
+      <svg
         aria-hidden="true"
-        className="animate-caret text-accent group-hover:animate-none"
+        width="24"
+        height="24"
+        viewBox="0 0 32 32"
+        fill="none"
+        className="pointer-events-none overflow-visible"
       >
-        _
+        <g stroke="currentColor" strokeWidth="4.5" strokeLinecap="round">
+          <circle cx="13.5" cy="12.2" r="7.9" />
+          <path d="M21.4 12.2v7.6a7.9 7.9 0 0 1-13.2 5.86" />
+        </g>
+        <circle
+          ref={dotRef}
+          cx="26.4"
+          cy="4.8"
+          r="3.4"
+          className="origin-[13.5px_16px] fill-accent"
+        />
+      </svg>
+      <span className="max-[375px]:sr-only">
+        {SITE_CONFIG.name}
+        <span
+          aria-hidden="true"
+          className="animate-caret text-accent group-hover:animate-none"
+        >
+          _
+        </span>
       </span>
     </Link>
   );
@@ -529,7 +568,7 @@ function LayoutGithubLink() {
 export function LayoutHeader() {
   return (
     <header className="sticky top-0 z-30 border-b border-line bg-background/70 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6">
+      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6 max-[400px]:px-3">
         <LayoutLogo />
         <div className="flex items-center gap-3">
           <LayoutNav />

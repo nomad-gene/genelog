@@ -11,9 +11,7 @@ export function useAbout() {
   const t = useTranslations('About');
   const { name, role, bio, stack, profileAppUrl } = ABOUT;
 
-  // A link without a real URL yet is shown as "coming soon" instead of a dead link.
-  const githubUrl =
-    SITE_CONFIG.githubUrl === '#' ? null : SITE_CONFIG.githubUrl;
+  // A link without a real URL yet (href: null) is shown as "coming soon" instead of a dead link.
   const links = [
     {
       label: 'Profile',
@@ -23,7 +21,7 @@ export function useAbout() {
     {
       label: 'GitHub',
       description: t('github'),
-      href: githubUrl,
+      href: SITE_CONFIG.githubUrl,
     },
   ];
 
@@ -34,7 +32,7 @@ export function useAbout() {
     comingSoon: t('comingSoon'),
     stack,
     links,
-    profileImage: SITE_CONFIG.profileImage,
+    profileImage: ABOUT.profileImage,
     profileAlt: `${name} profile`,
   };
 }

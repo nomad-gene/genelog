@@ -151,6 +151,36 @@ export function useSearch() {
     };
   }, [open, locale]);
 
+  // Close on a backdrop click. Such a click lands on the <dialog> itself, but so does
+  // a click whose press and release fall on different children (their common
+  // ancestor), so both the press and the release must be on the backdrop.
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!open || !dialog) return;
+
+    let pressedBackdrop = false;
+    let releasedBackdrop = false;
+    const onPointerDown = (event: PointerEvent) => {
+      pressedBackdrop = event.target === dialog;
+    };
+    const onPointerUp = (event: PointerEvent) => {
+      releasedBackdrop = event.target === dialog;
+    };
+    const onClick = (event: MouseEvent) => {
+      if (pressedBackdrop && releasedBackdrop && event.target === dialog) {
+        dialog.close();
+      }
+    };
+    dialog.addEventListener('pointerdown', onPointerDown);
+    dialog.addEventListener('pointerup', onPointerUp);
+    dialog.addEventListener('click', onClick);
+    return () => {
+      dialog.removeEventListener('pointerdown', onPointerDown);
+      dialog.removeEventListener('pointerup', onPointerUp);
+      dialog.removeEventListener('click', onClick);
+    };
+  }, [open]);
+
   const show = () => setOpen(true);
 
   // Esc and the close button go through dialog.close() → onClose

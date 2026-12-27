@@ -11,6 +11,7 @@ import {
   isCategoryPath,
 } from './categories';
 import type { CategoryPath } from './categories';
+import { isMediaRef, resolveMedia } from './media';
 import { PATH } from './paths';
 
 const POSTS_DIR = path.join(process.cwd(), 'content', 'posts');
@@ -163,15 +164,18 @@ function parseCategory(value: string, file: string): CategoryPath {
   return slugs;
 }
 
-/** Thumbnails are files under /public, so the path must start with "/". */
+/** Thumbnails are a file under /public ("/...") or in the media bucket ("media:..."), returned as a usable URL. */
 function parseThumbnail(value: unknown, file: string) {
   if (value === undefined) return undefined;
-  if (typeof value !== 'string' || !value.startsWith('/')) {
+  if (
+    typeof value !== 'string' ||
+    !(value.startsWith('/') || isMediaRef(value))
+  ) {
     throw new Error(
-      `[posts] ${file}: "thumbnail" must be a path under /public, e.g. /images/posts/foo.webp`,
+      `[posts] ${file}: "thumbnail" must be a path under /public or a media file, e.g. /images/posts/foo.webp or media:2026/12/foo.webp`,
     );
   }
-  return value;
+  return resolveMedia(value);
 }
 
 function estimateReadingMinutes(content: string, lang: Locale) {
