@@ -28,6 +28,6 @@ export function resolveMedia(value: string) {
       `[media] "${value}" has no file path, e.g. media:2026/12/foo.webp`,
     );
   }
-  // encodeURI keeps "/" and escapes spaces or non-ASCII file names
-  return `${MEDIA_URL}/${encodeURI(key)}`;
+  // Encode each segment so "#", "?", spaces and non-ASCII stay part of the object key
+  return `${MEDIA_URL}/${key.split('/').map(encodeURIComponent).join('/')}`;
 }
