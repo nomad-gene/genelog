@@ -3,6 +3,23 @@
 import { useTranslations } from 'next-intl';
 import { useSearch } from '@/hooks/useSearch';
 import { Link } from '@/i18n/navigation';
+import { searchPattern } from '@/lib/search';
+
+function highlight(text: string, pattern: RegExp | null) {
+  if (!pattern) return text;
+  return text
+    .normalize('NFC')
+    .split(pattern)
+    .map((part, i) =>
+      i % 2 ? (
+        <mark key={i} className="rounded-sm bg-accent/15 text-accent">
+          {part}
+        </mark>
+      ) : (
+        part
+      ),
+    );
+}
 
 /**
  * Header search button and dialog
@@ -27,6 +44,7 @@ export function LayoutSearch() {
     handleInputKeyDown,
     handleResultKeyDown,
   } = useSearch();
+  const pattern = searchPattern(query);
 
   return (
     <>
@@ -36,12 +54,12 @@ export function LayoutSearch() {
         onClick={show}
         aria-label={t('open')}
         aria-keyshortcuts="Meta+K Control+K /"
-        className="flex h-9 shrink-0 items-center gap-2 rounded-lg border border-line px-2.5 text-muted transition-colors hover:bg-soft hover:text-foreground"
+        className="flex size-11 shrink-0 items-center justify-center gap-2 rounded-lg text-muted transition-colors hover:bg-soft hover:text-foreground md:h-9 md:w-auto md:border md:border-line md:px-2.5"
       >
         <svg
           viewBox="0 0 24 24"
           aria-hidden="true"
-          className="h-4 w-4"
+          className="size-5 md:size-4"
           fill="none"
           stroke="currentColor"
           strokeWidth="2"
@@ -82,6 +100,7 @@ export function LayoutSearch() {
               <input
                 ref={inputRef}
                 type="search"
+                maxLength={200}
                 aria-label={t('open')}
                 value={query}
                 onChange={handleChange}
@@ -95,7 +114,7 @@ export function LayoutSearch() {
                 type="button"
                 onClick={close}
                 aria-label={t('close')}
-                className="shrink-0 rounded-md border border-line px-1.5 font-mono text-[11px] leading-5 text-muted transition-colors hover:bg-soft hover:text-foreground"
+                className="size-11 shrink-0 rounded-md border-line font-mono text-base leading-5 text-muted transition-colors hover:bg-soft hover:text-foreground md:size-auto md:border md:px-1.5 md:text-[11px]"
               >
                 {/* Phones have no Esc key */}
                 <span aria-hidden="true" className="md:hidden">
@@ -122,14 +141,14 @@ export function LayoutSearch() {
                   >
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="truncate font-semibold">
-                        {hit.title}
+                        {highlight(hit.title, pattern)}
                       </span>
                       <span className="shrink-0 font-mono text-xs text-muted">
                         {hit.date}
                       </span>
                     </span>
-                    <span className="mt-0.5 block truncate text-sm text-muted">
-                      {hit.description}
+                    <span className="mt-0.5 line-clamp-2 text-sm text-muted">
+                      {highlight(hit.description, pattern)}
                     </span>
                   </Link>
                 </li>

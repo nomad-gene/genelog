@@ -9,7 +9,7 @@ type CategoryChipsProps = {
 /**
  * Child category chips
  * Server Component
- * @returns All + child category links with counts; empty ones get a dashed border
+ * @returns All + child category links with counts
  */
 export function CategoryChips({ path }: CategoryChipsProps) {
   const { chips } = useCategory(path);
@@ -24,9 +24,7 @@ export function CategoryChips({ path }: CategoryChipsProps) {
             className={`flex items-baseline gap-1.5 rounded-full border px-3.5 py-1.5 text-sm transition-colors ${
               chip.active
                 ? 'border-accent bg-accent/10 font-semibold text-accent'
-                : chip.count === 0
-                  ? 'border-dashed border-line text-muted hover:text-foreground'
-                  : 'border-line text-muted hover:border-accent/40 hover:text-foreground'
+                : 'border-line text-muted hover:border-accent/40 hover:text-foreground'
             }`}
           >
             {chip.label}

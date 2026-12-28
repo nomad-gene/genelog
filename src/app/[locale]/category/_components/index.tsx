@@ -17,7 +17,7 @@ type ParentViewComponentProps = {
 export function ParentViewComponent({ path }: ParentViewComponentProps) {
   return (
     <div className="mx-auto w-full max-w-6xl flex-1 px-6 pt-16 pb-24">
-      <CategorySidebar active={path}>
+      <CategorySidebar mobileBlock={false} active={path}>
         <CategoryHeader path={path} />
         <CategoryNav path={path} />
         <CategoryChips path={path} />

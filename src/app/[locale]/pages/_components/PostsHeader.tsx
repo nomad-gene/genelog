@@ -22,8 +22,10 @@ export function PostsHeader({ page }: PostsHeaderProps) {
         Posts
       </h1>
       <p className="mt-3 font-mono text-sm text-muted">
-        {t('Common.postCount', { count: totalCount })} ·{' '}
-        {t('Posts.pageOf', { page, total: totalPages })}
+        {t('Common.postCount', { count: totalCount })}{' '}
+        {totalPages > 1 && (
+          <> · {t('Posts.pageOf', { page, total: totalPages })}</>
+        )}
       </p>
     </header>
   );

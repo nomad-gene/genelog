@@ -20,7 +20,7 @@ export function PostRow({ post }: PostRowProps) {
   return (
     <Link
       href={post.url}
-      className="group -mx-3 block rounded-xl border-b border-line/70 px-3 py-6 transition-colors hover:bg-soft/60"
+      className="group -mx-3 block rounded-xl border-b border-line/70 px-3 py-4 transition-colors hover:bg-soft/60 md:py-6"
     >
       <p
         title={post.categoryLabels.join(' / ')}
@@ -30,13 +30,13 @@ export function PostRow({ post }: PostRowProps) {
       </p>
       <h3
         lang={langAttr}
-        className="mt-2 text-[19px] leading-[1.45] font-semibold tracking-[-0.02em] transition-colors group-hover:text-accent"
+        className="mt-2 text-[18px] leading-[1.45] font-semibold tracking-[-0.02em] transition-colors group-hover:text-accent md:text-[19px]"
       >
         {post.title}
       </h3>
       <p
         lang={langAttr}
-        className="mt-1.5 text-[15px] leading-[1.7] text-muted"
+        className="mt-1.5 text-[15px] leading-[1.7] text-pretty text-muted"
       >
         {post.description}
       </p>

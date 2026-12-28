@@ -17,8 +17,9 @@ export async function PostBody({ year, slug }: PostBodyProps) {
   // Long display formulas scroll sideways instead of overflowing on narrow screens
   return (
     <div
+      data-post-body=""
       lang={lang}
-      className="animate-rise text-[16.5px] break-keep text-foreground/90 [animation-delay:120ms] [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1"
+      className="animate-rise text-[16.5px] [overflow-wrap:anywhere] break-keep text-foreground/90 [animation-delay:120ms] [&_.katex-display]:overflow-x-auto [&_.katex-display]:overflow-y-hidden [&_.katex-display]:py-1"
     >
       {content}
     </div>

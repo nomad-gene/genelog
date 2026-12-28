@@ -30,20 +30,22 @@ function buildNodes(
   active: CategoryPath,
   locale: Locale,
 ): CategoryTreeNode[] {
-  return getCategoryChildren(parent).map((slug) => {
-    const path = [...parent, slug];
-    const onActivePath = active.length > 0 && isInCategory(active, path);
-    return {
-      slug,
-      label: getCategoryLabels(path, locale).at(-1) ?? slug,
-      href: PATH.category(path),
-      count: posts.filter((post) => isInCategory(post.category, path)).length,
-      active: onActivePath && active.length === path.length,
-      open:
-        parent.length === 0 || (onActivePath && active.length > path.length),
-      children: buildNodes(path, posts, active, locale),
-    };
-  });
+  return getCategoryChildren(parent)
+    .map((slug) => {
+      const path = [...parent, slug];
+      const onActivePath = active.length > 0 && isInCategory(active, path);
+      return {
+        slug,
+        label: getCategoryLabels(path, locale).at(-1) ?? slug,
+        href: PATH.category(path),
+        count: posts.filter((post) => isInCategory(post.category, path)).length,
+        active: onActivePath && active.length === path.length,
+        open:
+          parent.length === 0 || (onActivePath && active.length > path.length),
+        children: buildNodes(path, posts, active, locale),
+      };
+    })
+    .filter((node) => node.count > 0 || node.active);
 }
 
 /**

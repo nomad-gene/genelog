@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { useCategoryTree } from '@/hooks/useCategoryTree';
 import { Link } from '@/i18n/navigation';
 import type { CategoryPath } from '@/lib/categories';
+import { PATH } from '@/lib/paths';
 import { CategorySidebarToggle } from './CategorySidebarToggle';
 import { CategoryTree } from './CategoryTree';
 
@@ -59,7 +60,12 @@ function CategorySidebarBody({ active }: CategorySidebarBodyProps) {
       </div>
       {tags.length > 0 ? (
         <>
-          <p className="mt-7 mb-2 text-xs text-muted">~/tags</p>
+          <Link
+            href={PATH.tags}
+            className="mt-7 mb-2 block text-xs text-muted hover:text-accent"
+          >
+            ~/tags →
+          </Link>
           <ul className="flex flex-wrap gap-1.5 text-xs leading-normal">
             {tags.map(({ tag, href }) => (
               <li key={tag}>
@@ -90,6 +96,7 @@ export function CategorySidebar({
   children,
 }: CategorySidebarProps) {
   const layout = LAYOUT[from];
+  const t = useTranslations('Sidebar');
 
   return (
     <div className={layout.row}>
@@ -112,21 +119,44 @@ export function CategorySidebar({
         </details>
       ) : null}
 
-      <aside
-        className={`${layout.aside} w-60 shrink-0 border-r border-line pr-6 transition-[width,padding] duration-300 sidebar-closed:w-7 sidebar-closed:border-r-0 sidebar-closed:pr-0`}
-      >
-        <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-x-hidden overflow-y-auto overscroll-contain pb-6">
-          <div className="mb-3 flex items-center justify-between gap-2">
-            <p className="font-mono text-xs text-muted sidebar-closed:hidden">
-              ~/categories
-            </p>
-            <CategorySidebarToggle />
+      {from === 'xl' ? (
+        <aside className="hidden shrink-0 xl:block">
+          <details className="group sticky top-24 max-h-[calc(100dvh-7rem)] overflow-y-auto overscroll-contain open:w-56 open:pr-4">
+            <summary
+              aria-label={t('categories')}
+              title={t('categories')}
+              className="flex min-h-8 list-none items-center justify-between gap-2 font-mono text-xs text-muted [&::-webkit-details-marker]:hidden"
+            >
+              <span className="hidden group-open:block">~/categories</span>
+              <span
+                aria-hidden="true"
+                className="grid size-8 place-items-center rounded-lg bg-soft text-base group-open:rotate-180"
+              >
+                ›
+              </span>
+            </summary>
+            <div className="mt-3">
+              <CategorySidebarBody active={active} />
+            </div>
+          </details>
+        </aside>
+      ) : (
+        <aside
+          className={`${layout.aside} w-60 shrink-0 border-r border-line pr-6 transition-[width,padding] duration-300 sidebar-closed:w-7 sidebar-closed:border-r-0 sidebar-closed:pr-0`}
+        >
+          <div className="sticky top-24 max-h-[calc(100dvh-7rem)] overflow-x-hidden overflow-y-auto overscroll-contain pb-6">
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <p className="font-mono text-xs text-muted sidebar-closed:hidden">
+                ~/categories
+              </p>
+              <CategorySidebarToggle />
+            </div>
+            <div className="sidebar-closed:hidden">
+              <CategorySidebarBody active={active} />
+            </div>
           </div>
-          <div className="sidebar-closed:hidden">
-            <CategorySidebarBody active={active} />
-          </div>
-        </div>
-      </aside>
+        </aside>
+      )}
 
       <div className="min-w-0 flex-1">{children}</div>
     </div>

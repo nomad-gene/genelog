@@ -15,7 +15,7 @@ export function CategoryNav({ path }: CategoryNavProps) {
   const { top } = useCategory(path);
 
   return (
-    <div className="mt-10 animate-rise [animation-delay:80ms]">
+    <div className="mt-6 animate-rise [animation-delay:80ms] lg:hidden lg:sidebar-closed:block">
       <CategoryTabs active={top} />
     </div>
   );

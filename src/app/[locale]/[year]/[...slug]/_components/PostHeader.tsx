@@ -46,15 +46,18 @@ export function PostHeader({ year, slug }: PostHeaderProps) {
 
       <h1
         lang={langAttr}
-        className="mt-4 text-[34px] leading-[1.3] font-bold tracking-[-0.035em] text-balance sm:text-[42px]"
+        className="mt-3 text-[clamp(27px,8vw,32px)] leading-[1.3] font-bold tracking-[-0.035em] text-balance sm:text-[42px]"
       >
         {post.title}
       </h1>
-      <p lang={langAttr} className="mt-4 text-lg leading-[1.7] text-muted">
+      <p
+        lang={langAttr}
+        className="mt-3 text-base leading-[1.7] text-pretty text-muted sm:text-lg"
+      >
         {post.description}
       </p>
 
-      <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-line pb-8 font-mono text-[13px] text-muted">
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-line pb-0 font-mono text-[13px] text-muted sm:pb-1">
         <time dateTime={post.date}>{post.date}</time>
         <span aria-hidden="true">·</span>
         <span>{t('readingTime', { minutes: post.readingMinutes })}</span>

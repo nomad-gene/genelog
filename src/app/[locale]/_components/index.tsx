@@ -11,10 +11,10 @@ import { HomeSeries } from './HomeSeries';
  */
 export function ParentViewComponent() {
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 pt-20 pb-24">
+    <div className="mx-auto w-full max-w-6xl flex-1 px-[23px] pt-7 pb-16 md:px-6 md:pt-14 lg:pt-20 lg:pb-24">
       <HomeHero />
-      <div className="mt-20 border-t border-line pt-10">
-        <CategorySidebar>
+      <div className="mt-7 border-line md:mt-14 md:border-t md:pt-8 lg:mt-20 lg:pt-10">
+        <CategorySidebar mobileBlock={false}>
           <HomeLatest />
           <HomePicks />
           <HomeSeries />

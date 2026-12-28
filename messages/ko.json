@@ -17,7 +17,8 @@
     "switchLanguage": "언어 바꾸기",
     "settings": "설정",
     "closeSettings": "설정 닫기",
-    "mainNav": "주 메뉴"
+    "mainNav": "주 메뉴",
+    "backToTop": "맨 위로"
   },
   "Home": {
     "picksHint": "직접 고른 글"
@@ -40,7 +41,13 @@
     "zoomIn": "확대",
     "zoomOut": "축소",
     "zoomReset": "원래 크기",
-    "zoomHint": "+ / - 키로 확대·축소, 화살표 키로 이동, 0 키로 원래 크기"
+    "zoomHint": "+ / - 키로 확대·축소, 화살표 키로 이동, 0 키로 원래 크기",
+    "closeToc": "목차 닫기",
+    "resume": "이어서 읽기",
+    "dismiss": "닫기",
+    "copyLink": "이 단락 링크 복사",
+    "copied": "링크를 복사했어요",
+    "copyFailed": "링크를 복사할 수 없어요"
   },
   "Series": {
     "count": "{count}개의 시리즈",

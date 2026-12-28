@@ -14,14 +14,14 @@ export function useAbout() {
   // A link without a real URL yet (href: null) is shown as "coming soon" instead of a dead link.
   const links = [
     {
-      label: 'Profile',
-      description: t('profile'),
-      href: profileAppUrl,
-    },
-    {
       label: 'GitHub',
       description: t('github'),
       href: SITE_CONFIG.githubUrl,
+    },
+    {
+      label: 'Profile',
+      description: t('profile'),
+      href: profileAppUrl,
     },
   ];
 

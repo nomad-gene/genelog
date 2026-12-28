@@ -7,7 +7,7 @@ import { CategoryTabs } from '@/components/post/CategoryTabs';
  */
 export function PostsNav() {
   return (
-    <div className="mt-10 animate-rise [animation-delay:80ms]">
+    <div className="mt-6 animate-rise [animation-delay:80ms] lg:hidden lg:sidebar-closed:block">
       <CategoryTabs />
     </div>
   );

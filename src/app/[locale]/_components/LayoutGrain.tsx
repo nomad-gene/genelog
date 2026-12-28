@@ -14,7 +14,7 @@ export function LayoutGrain() {
     >
       <div
         style={{ backgroundImage: NOISE }}
-        className="absolute -inset-1/2 animate-grain opacity-[0.07] dark:opacity-[0.09]"
+        className="site-grain absolute -inset-1/2 animate-grain opacity-[0.07] dark:opacity-[0.09]"
       />
     </div>
   );

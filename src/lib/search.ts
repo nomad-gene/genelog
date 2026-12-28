@@ -63,7 +63,7 @@ const SEARCH_OPTIONS: SearchOptions = {
 /** Shared by the build-time index route and the client that loads it. */
 export const SEARCH_INDEX_OPTIONS: Options<SearchDoc> = {
   fields: ['title', 'description', 'tags', 'category', 'body'],
-  storeFields: ['title', 'description', 'date'],
+  storeFields: ['title', 'description', 'date', 'body'],
   // tags is an array; join it so the tokenizer sees one string
   extractField: (doc, field) => {
     const value = doc[field as keyof SearchDoc];
@@ -72,6 +72,32 @@ export const SEARCH_INDEX_OPTIONS: Options<SearchDoc> = {
   tokenize,
   searchOptions: SEARCH_OPTIONS,
 };
+
+// Only use literal letters and numbers as highlight terms, never query syntax.
+export function searchPattern(query: string) {
+  const words = query.normalize('NFC').match(WORD);
+  if (!words) return null;
+  return new RegExp(
+    '(' + words.toSorted((a, b) => b.length - a.length).join('|') + ')',
+    'iu',
+  );
+}
+
+export function resultExcerpt(
+  description: string,
+  body: string,
+  query: string,
+) {
+  const pattern = searchPattern(query);
+  if (!pattern || pattern.test(description) || !body) return description;
+  const index = body.search(pattern);
+  if (index < 0) return description;
+  const start = Math.max(0, index - 20);
+  const end = index + 80;
+  return (
+    (start ? '…' : '') + body.slice(start, end) + (body.length > end ? '…' : '')
+  );
+}
 
 /** Results shown per query. */
 export const SEARCH_LIMIT = 8;

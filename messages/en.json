@@ -17,7 +17,8 @@
     "switchLanguage": "Switch language",
     "settings": "Settings",
     "closeSettings": "Close settings",
-    "mainNav": "Main"
+    "mainNav": "Main",
+    "backToTop": "Back to top"
   },
   "Home": {
     "picksHint": "Hand-picked"
@@ -40,7 +41,13 @@
     "zoomIn": "Zoom in",
     "zoomOut": "Zoom out",
     "zoomReset": "Reset zoom",
-    "zoomHint": "Press + or - to zoom, arrow keys to move, 0 to reset"
+    "zoomHint": "Press + or - to zoom, arrow keys to move, 0 to reset",
+    "closeToc": "Close contents",
+    "resume": "Continue reading",
+    "dismiss": "Dismiss",
+    "copyLink": "Copy section link",
+    "copied": "Link copied",
+    "copyFailed": "Could not copy link"
   },
   "Series": {
     "count": "{count, plural, one {# series} other {# series}}",
