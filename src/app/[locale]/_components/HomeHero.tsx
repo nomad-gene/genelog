@@ -85,7 +85,7 @@ export function HomeHero() {
             src={profileImage}
             alt={profileAlt}
             fill
-            loading="eager"
+            preload
             sizes="(min-width: 1024px) 180px, (min-width: 768px) 134px, 82px"
             className="object-cover object-[50%_30%] transition-transform duration-500 ease-[cubic-bezier(0.2,0.7,0.2,1)] group-hover:scale-110 group-hover:-rotate-3"
           />

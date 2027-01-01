@@ -82,11 +82,11 @@ export function useSearch() {
       ? indexState.index
           .search(trimmed)
           .slice(0, SEARCH_LIMIT)
-          .map(({ id, title, description, body, date }) => ({
+          .map(({ id, title, description, snippet, date }) => ({
             id: String(id),
             title: highlightParts(title, trimmed),
             description: highlightParts(
-              resultExcerpt(description, body, trimmed),
+              resultExcerpt(description, snippet, trimmed),
               trimmed,
             ),
             date,

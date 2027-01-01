@@ -547,7 +547,7 @@ export function LayoutHeader() {
         data-hidden={hidden}
         className="site-header sticky top-0 z-30 border-b border-line bg-background/85 backdrop-blur-lg"
       >
-        <div className="mx-auto flex h-[64px] w-full max-w-6xl items-center justify-between pr-3 pl-[23px] md:h-16 md:px-6">
+        <div className="mx-auto flex h-[64px] w-full max-w-6xl items-center justify-between pr-3 pl-6 md:h-16 md:px-6">
           <LayoutLogo />
           <div className="flex items-center md:gap-3">
             <LayoutNav />

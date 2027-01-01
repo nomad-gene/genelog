@@ -8,7 +8,10 @@ export type SearchDoc = {
   date: string;
   tags: string[];
   category: string;
+  /** Full body text: searched, never sent back with hits */
   body: string;
+  /** Start of the body, stored for excerpts so the index stays small */
+  snippet: string;
 };
 
 /** A result as shown in the list, with title and excerpt split for highlighting. */
@@ -64,7 +67,7 @@ const SEARCH_OPTIONS: SearchOptions = {
 /** Shared by the build-time index route and the client that loads it. */
 export const SEARCH_INDEX_OPTIONS: Options<SearchDoc> = {
   fields: ['title', 'description', 'tags', 'category', 'body'],
-  storeFields: ['title', 'description', 'date', 'body'],
+  storeFields: ['title', 'description', 'date', 'snippet'],
   // tags is an array; join it so the tokenizer sees one string
   extractField: (doc, field) => {
     const value = doc[field as keyof SearchDoc];
@@ -96,17 +99,19 @@ export function searchPattern(query: string) {
  */
 export function resultExcerpt(
   description: string,
-  body: string,
+  snippet: string,
   query: string,
 ) {
   const pattern = searchPattern(query);
-  if (!pattern || pattern.test(description) || !body) return description;
-  const index = body.search(pattern);
+  if (!pattern || pattern.test(description) || !snippet) return description;
+  const index = snippet.search(pattern);
   if (index < 0) return description;
   const start = Math.max(0, index - 20);
   const end = index + 80;
   return (
-    (start ? '…' : '') + body.slice(start, end) + (body.length > end ? '…' : '')
+    (start ? '…' : '') +
+    snippet.slice(start, end) +
+    (snippet.length > end ? '…' : '')
   );
 }
 
@@ -120,6 +125,14 @@ export function highlightParts(text: string, query: string): HighlightPart[] {
     .split(pattern)
     .map((part, index) => ({ text: part, match: index % 2 === 1 }))
     .filter((part) => part.text);
+}
+
+/** Body characters kept for excerpts; matches further in fall back to the description. */
+const SNIPPET_LENGTH = 1500;
+
+/** Start of the body for excerpts, cut on code points so no character is split. */
+export function toSearchSnippet(body: string): string {
+  return Array.from(body).slice(0, SNIPPET_LENGTH).join('');
 }
 
 /** Results shown per query. */

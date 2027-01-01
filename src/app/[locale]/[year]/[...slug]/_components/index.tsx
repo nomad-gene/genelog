@@ -18,7 +18,7 @@ type ParentViewComponentProps = {
  */
 export function ParentViewComponent({ year, slug }: ParentViewComponentProps) {
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-[23px] pt-8 pb-24 md:px-6 md:pt-12">
+    <div className="mx-auto w-full max-w-6xl flex-1 px-6 pt-8 pb-24 md:pt-12">
       <PostSidebar year={year} slug={slug}>
         <article className="mx-auto max-w-[62.5rem]">
           <PostHeader year={year} slug={slug} />
