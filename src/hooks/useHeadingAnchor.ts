@@ -14,17 +14,28 @@ export function useHeadingAnchor(id: string) {
   const t = useTranslations('Post');
   const [notice, setNotice] = useState('');
   const timeout = useRef<number | undefined>(undefined);
+  const mounted = useRef(true);
   const href = '#' + encodeURIComponent(id);
 
-  useEffect(() => () => window.clearTimeout(timeout.current), []);
+  useEffect(() => {
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      window.clearTimeout(timeout.current);
+    };
+  }, []);
 
   async function copy() {
+    const origin = location.pathname;
     try {
       await navigator.clipboard.writeText(
         new URL(href, window.location.href).href,
       );
+      if (!mounted.current) return;
       setNotice(t('copied'));
     } catch {
+      // The reader may have moved to another post while the copy was pending
+      if (!mounted.current || location.pathname !== origin) return;
       // No clipboard access: at least put the section in the address bar
       location.hash = href;
       setNotice(t('copyFailed'));

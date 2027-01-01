@@ -93,6 +93,15 @@ export function searchPattern(query: string) {
   );
 }
 
+// Excerpt context around a body match, in UTF-16 units
+const EXCERPT_BEFORE = 20;
+const EXCERPT_AFTER = 60;
+
+function isLowSurrogate(text: string, index: number) {
+  const code = text.charCodeAt(index);
+  return code >= 0xdc00 && code <= 0xdfff;
+}
+
 /**
  * Text to show under a hit: the description, or a slice of the body around the
  * first match when the description doesn't contain one.
@@ -103,15 +112,22 @@ export function resultExcerpt(
   query: string,
 ) {
   const pattern = searchPattern(query);
-  if (!pattern || pattern.test(description) || !snippet) return description;
-  const index = snippet.search(pattern);
-  if (index < 0) return description;
-  const start = Math.max(0, index - 20);
-  const end = index + 80;
+  // NFC like the tokenizer, so a decomposed post still finds its match
+  const text = snippet.normalize('NFC');
+  if (!pattern || !text || pattern.test(description.normalize('NFC'))) {
+    return description;
+  }
+  const match = pattern.exec(text);
+  if (!match) return description;
+  // The whole match plus some context, never cutting a surrogate pair in half
+  let start = Math.max(0, match.index - EXCERPT_BEFORE);
+  let end = match.index + match[0].length + EXCERPT_AFTER;
+  if (isLowSurrogate(text, start)) start -= 1;
+  if (isLowSurrogate(text, end)) end += 1;
   return (
-    (start ? '…' : '') +
-    snippet.slice(start, end) +
-    (snippet.length > end ? '…' : '')
+    (start > 0 ? '…' : '') +
+    text.slice(start, end) +
+    (end < text.length ? '…' : '')
   );
 }
 
