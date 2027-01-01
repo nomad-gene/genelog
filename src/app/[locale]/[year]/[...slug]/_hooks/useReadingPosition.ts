@@ -2,11 +2,17 @@
 
 import { useEffect, useState } from 'react';
 
+// Distance from the viewport top where reading counts as started
 const offset = 96;
 
-// Save a position relative to the article, independent of header and series height.
+/**
+ * Reading position: progress bar, saved position and resume
+ * Client Hook
+ * @returns Whether the body is being read, the saved position and resume/dismiss actions
+ */
 export function useReadingPosition() {
   const [reading, setReading] = useState(false);
+  // Stored relative to the body, so header and series height don't shift it
   const [saved, setSaved] = useState<number | null>(null);
 
   useEffect(() => {
@@ -86,7 +92,7 @@ export function useReadingPosition() {
     try {
       localStorage.removeItem('genelog:reading:' + location.pathname);
     } catch {
-      /* optional */
+      /* Storage may be blocked. */
     }
   }
   function resume() {

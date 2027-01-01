@@ -11,10 +11,11 @@ export type SearchDoc = {
   body: string;
 };
 
-export type SearchHit = Pick<
-  SearchDoc,
-  'id' | 'title' | 'description' | 'date'
->;
+/** A result as shown in the list, with title and excerpt split for highlighting. */
+export type SearchHit = Pick<SearchDoc, 'id' | 'date'> & {
+  title: HighlightPart[];
+  description: HighlightPart[];
+};
 
 // Scripts where words run together (Japanese) or a word carries its
 // particles and compounds (Korean "리액트를", "타입스크립트")
@@ -73,7 +74,13 @@ export const SEARCH_INDEX_OPTIONS: Options<SearchDoc> = {
   searchOptions: SEARCH_OPTIONS,
 };
 
-// Only use literal letters and numbers as highlight terms, never query syntax.
+/** Text split for display; `match` parts get highlighted. */
+export type HighlightPart = { text: string; match: boolean };
+
+/**
+ * Regex matching any word of the query, longest first.
+ * Only literal letters and numbers are used, never query syntax.
+ */
 export function searchPattern(query: string) {
   const words = query.normalize('NFC').match(WORD);
   if (!words) return null;
@@ -83,6 +90,10 @@ export function searchPattern(query: string) {
   );
 }
 
+/**
+ * Text to show under a hit: the description, or a slice of the body around the
+ * first match when the description doesn't contain one.
+ */
 export function resultExcerpt(
   description: string,
   body: string,
@@ -97,6 +108,18 @@ export function resultExcerpt(
   return (
     (start ? '…' : '') + body.slice(start, end) + (body.length > end ? '…' : '')
   );
+}
+
+/** Splits text into matching and non-matching parts for highlighting. */
+export function highlightParts(text: string, query: string): HighlightPart[] {
+  const pattern = searchPattern(query);
+  const normalized = text.normalize('NFC');
+  if (!pattern) return [{ text: normalized, match: false }];
+  // A capturing split puts the matches at odd indexes
+  return normalized
+    .split(pattern)
+    .map((part, index) => ({ text: part, match: index % 2 === 1 }))
+    .filter((part) => part.text);
 }
 
 /** Results shown per query. */

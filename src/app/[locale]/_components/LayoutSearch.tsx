@@ -3,22 +3,23 @@
 import { useTranslations } from 'next-intl';
 import { useSearch } from '@/hooks/useSearch';
 import { Link } from '@/i18n/navigation';
-import { searchPattern } from '@/lib/search';
+import type { HighlightPart } from '@/lib/search';
 
-function highlight(text: string, pattern: RegExp | null) {
-  if (!pattern) return text;
-  return text
-    .normalize('NFC')
-    .split(pattern)
-    .map((part, i) =>
-      i % 2 ? (
-        <mark key={i} className="rounded-sm bg-accent/15 text-accent">
-          {part}
-        </mark>
-      ) : (
-        part
-      ),
-    );
+/**
+ * Search hit text with matches marked
+ * Client Component
+ * @returns Text parts, matching ones wrapped in <mark>
+ */
+function LayoutSearchHighlight({ parts }: { parts: HighlightPart[] }) {
+  return parts.map((part, index) =>
+    part.match ? (
+      <mark key={index} className="rounded-sm bg-accent/15 text-accent">
+        {part.text}
+      </mark>
+    ) : (
+      part.text
+    ),
+  );
 }
 
 /**
@@ -44,7 +45,6 @@ export function LayoutSearch() {
     handleInputKeyDown,
     handleResultKeyDown,
   } = useSearch();
-  const pattern = searchPattern(query);
 
   return (
     <>
@@ -141,14 +141,14 @@ export function LayoutSearch() {
                   >
                     <span className="flex items-baseline justify-between gap-3">
                       <span className="truncate font-semibold">
-                        {highlight(hit.title, pattern)}
+                        <LayoutSearchHighlight parts={hit.title} />
                       </span>
                       <span className="shrink-0 font-mono text-xs text-muted">
                         {hit.date}
                       </span>
                     </span>
                     <span className="mt-0.5 line-clamp-2 text-sm text-muted">
-                      {highlight(hit.description, pattern)}
+                      <LayoutSearchHighlight parts={hit.description} />
                     </span>
                   </Link>
                 </li>

@@ -1,31 +1,35 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
-import { type ReactNode, useState } from 'react';
+import type { ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
 import { PATH } from '@/lib/paths';
+import { useHomeLatestFilter } from '../_hooks/useHomeLatestFilter';
 
-type Row = { url: string; category: string; label: string; content: ReactNode };
+type HomeLatestFilterProps = {
+  rows: { url: string; category: string; label: string; content: ReactNode }[];
+};
 
-export function LatestFilter({ rows }: { rows: Row[] }) {
-  const t = useTranslations('Common');
-  const [selected, setSelected] = useState('');
-  const categories = new Map(
-    rows.map(({ category, label }) => [category, label]),
-  );
-  const filters = [['', t('all')], ...categories];
+/**
+ * Home latest posts with a category filter
+ * Client Component
+ * @returns Heading with category tabs, the filtered rows and a link to all posts
+ */
+export function HomeLatestFilter({ rows }: HomeLatestFilterProps) {
+  const { filters, showFilters, selected, select, visibleRows } =
+    useHomeLatestFilter(rows);
+
   return (
     <>
       <div className="flex items-center justify-between gap-3 border-b border-line">
         <h2 className="text-[16px] font-semibold">Latest</h2>
-        {categories.size > 1 && (
+        {showFilters && (
           <div className="flex overflow-x-auto">
-            {filters.map(([key, label]) => (
+            {filters.map(({ key, label }) => (
               <button
                 key={key}
                 type="button"
                 aria-pressed={key === selected}
-                onClick={() => setSelected(key)}
+                onClick={() => select(key)}
                 className="shrink-0 border-b-2 border-transparent px-3 py-3 text-[14px] text-muted transition-colors hover:text-foreground aria-pressed:border-accent aria-pressed:font-semibold aria-pressed:text-accent"
               >
                 {label}
@@ -41,11 +45,9 @@ export function LatestFilter({ rows }: { rows: Row[] }) {
         </Link>
       </div>
       <div aria-live="polite">
-        {rows
-          .filter((row) => !selected || row.category === selected)
-          .map((row) => (
-            <div key={row.url}>{row.content}</div>
-          ))}
+        {visibleRows.map((row) => (
+          <div key={row.url}>{row.content}</div>
+        ))}
       </div>
       <Link
         href={PATH.pages}

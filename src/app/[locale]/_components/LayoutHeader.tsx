@@ -1,15 +1,16 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useTranslations } from 'next-intl';
 import { createPortal } from 'react-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
+import { useLogoOrbit } from '@/hooks/useLogoOrbit';
+import { useMainNav } from '@/hooks/useMainNav';
 import { usePopover } from '@/hooks/usePopover';
 import { useScrollHeader } from '@/hooks/useScrollHeader';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
 import { useTweaks } from '@/hooks/useTweaks';
-import { Link, usePathname } from '@/i18n/navigation';
+import { Link } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { PATH } from '@/lib/paths';
 import { SITE_CONFIG } from '@/lib/site';
@@ -21,19 +22,7 @@ import { LayoutSearch } from './LayoutSearch';
  * @returns Logo link
  */
 function LayoutLogo() {
-  const dotRef = useRef<SVGCircleElement>(null);
-
-  function orbit() {
-    const dot = dotRef.current;
-    if (!dot || dot.getAnimations().length > 0) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    // Finish the orbit even when the pointer leaves the logo early.
-    dot.animate(
-      [{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }],
-      { duration: 800, easing: 'ease-in-out' },
-    );
-  }
+  const { dotRef, orbit } = useLogoOrbit();
 
   return (
     <Link
@@ -75,17 +64,6 @@ function LayoutLogo() {
   );
 }
 
-const NAV_LINKS = [
-  { href: PATH.pages, label: 'Posts' },
-  { href: PATH.series, label: 'Series' },
-  { href: PATH.archive, label: 'Archive' },
-  { href: PATH.about, label: 'About' },
-];
-
-function isActivePath(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
 /**
  * Main navigation
  * Client Component
@@ -93,10 +71,8 @@ function isActivePath(pathname: string, href: string) {
  */
 function LayoutNav() {
   const t = useTranslations('Header');
-  const menu = useRef<HTMLDialogElement>(null);
-  const locale = useLocale();
-  const close = () => menu.current?.close();
-  const pathname = usePathname();
+  const { links, pathname, locale, menuRef, openMenu, closeMenu } =
+    useMainNav();
 
   return (
     <>
@@ -104,30 +80,27 @@ function LayoutNav() {
         aria-label={t('mainNav')}
         className="hidden items-center gap-1 text-sm font-medium md:flex"
       >
-        {NAV_LINKS.map((item) => {
-          const active = isActivePath(pathname, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={
-                active
-                  ? 'rounded-lg bg-soft px-3 py-2 text-foreground'
-                  : 'rounded-lg px-3 py-2 text-muted transition-colors hover:bg-soft hover:text-foreground'
-              }
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+        {links.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            className={
+              item.active
+                ? 'rounded-lg bg-soft px-3 py-2 text-foreground'
+                : 'rounded-lg px-3 py-2 text-muted transition-colors hover:bg-soft hover:text-foreground'
+            }
+          >
+            {item.label}
+          </Link>
+        ))}
       </nav>
 
       <button
         type="button"
         aria-label={t('openMenu')}
         aria-haspopup="dialog"
-        onClick={() => menu.current?.showModal()}
+        onClick={openMenu}
         className="grid size-11 place-items-center rounded-lg text-muted hover:bg-soft md:hidden"
       >
         <svg
@@ -143,20 +116,18 @@ function LayoutNav() {
         </svg>
       </button>
       <BottomSheet
-        dialogRef={menu}
+        dialogRef={menuRef}
         label={t('mainNav')}
         closeLabel={t('closeMenu')}
         breakpoint="md"
       >
         <nav aria-label={t('mainNav')}>
-          {NAV_LINKS.map((item, index) => (
+          {links.map((item, index) => (
             <Link
               key={item.href}
               href={item.href}
-              onClick={close}
-              aria-current={
-                isActivePath(pathname, item.href) ? 'page' : undefined
-              }
+              onClick={closeMenu}
+              aria-current={item.active ? 'page' : undefined}
               className="flex items-center gap-4 rounded-xl px-3 py-3 font-semibold hover:bg-soft aria-[current=page]:bg-soft aria-[current=page]:text-accent"
             >
               <span
@@ -179,7 +150,7 @@ function LayoutNav() {
                 key={lang}
                 href={pathname}
                 locale={lang}
-                onClick={close}
+                onClick={closeMenu}
                 aria-current={lang === locale ? 'true' : undefined}
                 className="grid size-11 place-items-center rounded-lg font-mono text-sm text-muted hover:bg-soft aria-[current=true]:bg-foreground aria-[current=true]:text-background"
               >
@@ -199,7 +170,7 @@ function LayoutNav() {
               +
             </span>
           </summary>
-          <SettingsControls />
+          <LayoutSettingsControls />
         </details>
       </BottomSheet>
     </>
@@ -313,7 +284,12 @@ const SEGMENT_ACTIVE =
 const SEGMENT_IDLE =
   'max-md:min-h-11 rounded-lg border border-line px-2 py-1.5 font-mono text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-foreground';
 
-function SettingsControls() {
+/**
+ * Theme, grain and tilt controls
+ * Client Component
+ * @returns Segmented controls shared by the settings popover and the mobile menu
+ */
+function LayoutSettingsControls() {
   const { mounted, theme, setTheme } = useThemeSettings();
   const { grain, tilt, setGrain, setTilt } = useTweaks();
   return (
@@ -521,7 +497,7 @@ function LayoutSettingsPanel() {
                   </button>
                 </div>
 
-                <SettingsControls />
+                <LayoutSettingsControls />
               </div>
             </>,
             document.body,
@@ -560,10 +536,10 @@ function LayoutGithubLink() {
 /**
  * Site header
  * Client Component
- * @returns Header
+ * @returns Sticky header with a reading progress bar, plus the back-to-top button
  */
 export function LayoutHeader() {
-  const { hidden, showTop } = useScrollHeader();
+  const { hidden, showTop, scrollToTop } = useScrollHeader();
   const t = useTranslations('Header');
   return (
     <>
@@ -599,7 +575,7 @@ export function LayoutHeader() {
         <button
           type="button"
           aria-label={t('backToTop')}
-          onClick={() => window.scrollTo({ top: 0 })}
+          onClick={scrollToTop}
           className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 grid size-11 place-items-center rounded-full border border-line bg-card text-foreground shadow-sm transition-colors hover:text-accent md:right-7"
         >
           <svg

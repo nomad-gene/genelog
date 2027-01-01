@@ -57,7 +57,7 @@ export function PostHeader({ year, slug }: PostHeaderProps) {
         {post.description}
       </p>
 
-      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 border-line pb-0 font-mono text-[13px] text-muted sm:pb-1">
+      <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-mono text-[13px] text-muted sm:pb-1">
         <time dateTime={post.date}>{post.date}</time>
         <span aria-hidden="true">·</span>
         <span>{t('readingTime', { minutes: post.readingMinutes })}</span>

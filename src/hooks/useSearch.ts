@@ -13,6 +13,7 @@ import { useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { PATH } from '@/lib/paths';
 import {
+  highlightParts,
   resultExcerpt,
   SEARCH_INDEX_OPTIONS,
   SEARCH_LIMIT,
@@ -83,8 +84,11 @@ export function useSearch() {
           .slice(0, SEARCH_LIMIT)
           .map(({ id, title, description, body, date }) => ({
             id: String(id),
-            title,
-            description: resultExcerpt(description, body, trimmed),
+            title: highlightParts(title, trimmed),
+            description: highlightParts(
+              resultExcerpt(description, body, trimmed),
+              trimmed,
+            ),
             date,
           }))
       : [];

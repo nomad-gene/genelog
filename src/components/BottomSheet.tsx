@@ -1,32 +1,30 @@
 'use client';
 
-import { type ReactNode, type RefObject, useEffect } from 'react';
+import type { ReactNode, RefObject } from 'react';
+import { useBottomSheet } from '@/hooks/useBottomSheet';
 
-type Props = {
+type BottomSheetProps = {
   dialogRef: RefObject<HTMLDialogElement | null>;
   label: string;
   closeLabel: string;
   children: ReactNode;
+  /** Screen width from which the sheet is not used and closes itself */
   breakpoint: 'md' | 'lg';
 };
 
+/**
+ * Mobile bottom sheet
+ * Client Component
+ * @returns Modal dialog sliding up from the bottom, closed by its backdrop or ✕
+ */
 export function BottomSheet({
   dialogRef,
   label,
   closeLabel,
   children,
   breakpoint,
-}: Props) {
-  useEffect(() => {
-    const query = window.matchMedia(
-      breakpoint === 'md' ? '(min-width: 48rem)' : '(min-width: 64rem)',
-    );
-    const close = () => {
-      if (query.matches) dialogRef.current?.close();
-    };
-    query.addEventListener('change', close);
-    return () => query.removeEventListener('change', close);
-  }, [breakpoint, dialogRef]);
+}: BottomSheetProps) {
+  const { close } = useBottomSheet(dialogRef, breakpoint);
 
   return (
     <dialog
@@ -38,7 +36,7 @@ export function BottomSheet({
         type="button"
         tabIndex={-1}
         aria-hidden="true"
-        onClick={() => dialogRef.current?.close()}
+        onClick={close}
         className="absolute inset-0 cursor-default"
       />
       <div className="absolute inset-x-0 bottom-0 max-h-[85dvh] [animation:sheet-slide-up_0.22s_ease-out] overflow-y-auto overscroll-contain rounded-t-3xl border-t border-line bg-card px-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl">
@@ -48,7 +46,7 @@ export function BottomSheet({
             type="button"
             className="size-11 rounded-full text-muted hover:bg-soft"
             aria-label={closeLabel}
-            onClick={() => dialogRef.current?.close()}
+            onClick={close}
           >
             ✕
           </button>
