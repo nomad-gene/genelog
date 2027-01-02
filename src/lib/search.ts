@@ -108,12 +108,13 @@ function isLowSurrogate(text: string, index: number) {
  */
 export function resultExcerpt(
   description: string,
-  snippet: string,
+  // Missing when an index built before snippets existed is served
+  snippet: string | undefined,
   query: string,
 ) {
   const pattern = searchPattern(query);
   // NFC like the tokenizer, so a decomposed post still finds its match
-  const text = snippet.normalize('NFC');
+  const text = (snippet ?? '').normalize('NFC');
   if (!pattern || !text || pattern.test(description.normalize('NFC'))) {
     return description;
   }
