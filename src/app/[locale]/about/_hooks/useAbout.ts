@@ -15,7 +15,7 @@ export function useAbout() {
   const links = [
     {
       label: 'GitHub',
-      description: t('github'),
+      description: `@${new URL(SITE_CONFIG.githubUrl).pathname.slice(1)}`,
       href: SITE_CONFIG.githubUrl,
     },
     {
@@ -33,6 +33,6 @@ export function useAbout() {
     stack,
     links,
     profileImage: ABOUT.profileImage,
-    profileAlt: `${name} profile`,
+    profileAlt: t('photoAlt', { name }),
   };
 }

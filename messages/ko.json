@@ -1,9 +1,16 @@
 {
   "Site": {
     "description": "만들고, 부수고, 배운 것을 남기는 개발 블로그. 개발 노트와 일본에서의 일상.",
-    "intro": "만들고, 부수고, 배운 것을 남기는 개발 블로그. 개발 노트와 일본에서의 일상을 기록합니다."
+    "greeting": "일본에서 일하는 <line><name>진</name>입니다.</line>",
+    "intro": "개발 얘기도 하고, 사람 사는 얘기도 해볼까 합니다."
   },
   "Common": {
+    "playWithCat": "고양이들과 놀기",
+    "catLines": {
+      "meow": ["야옹", "냐앙", "미야옹", "냥?", "먀"],
+      "purr": "골골골…",
+      "hiss": "하악!"
+    },
     "postCount": "{count}개의 글",
     "parts": "{count}편",
     "minutes": "{minutes}분",
@@ -15,12 +22,15 @@
     "openMenu": "메뉴 열기",
     "closeMenu": "메뉴 닫기",
     "switchLanguage": "언어 바꾸기",
+    "languages": { "ko": "한국어", "ja": "日本語", "en": "English" },
     "settings": "설정",
     "closeSettings": "설정 닫기",
     "mainNav": "주 메뉴",
     "backToTop": "맨 위로"
   },
   "Home": {
+    "blogIndex": "블로그 목차",
+    "aboutLink": "진 소개 보기",
     "picksHint": "직접 고른 글"
   },
   "Posts": {
@@ -67,8 +77,9 @@
     "description": "{title} 카테고리의 글"
   },
   "About": {
+    "description": "오사카에서 시스템 엔지니어로 일하는 {name}입니다. 개발하다 막힌 얘기와 일본에서 사는 얘기를 써요.",
     "profile": "자세한 소개와 포트폴리오",
-    "github": "코드와 이 블로그의 소스",
+    "photoAlt": "{name}의 프로필 사진",
     "comingSoon": "준비 중"
   },
   "NotFound": {

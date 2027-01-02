@@ -1,0 +1,37 @@
+/* Fade the dots into the page before they reach the introduction or post list. */
+.hero::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  inset: -1.75rem -1.5rem 38% 40%;
+  background:
+    radial-gradient(
+        circle,
+        color-mix(in srgb, var(--accent) 26%, transparent) 1px,
+        transparent 1.2px
+      )
+      0 0 / 13px 13px,
+    radial-gradient(
+      ellipse at 60% 50%,
+      color-mix(in srgb, var(--accent) 5%, transparent),
+      transparent 80%
+    );
+  mask-image:
+    linear-gradient(to right, transparent, black 30%),
+    linear-gradient(to top, transparent, black 30%);
+  mask-composite: intersect;
+}
+
+@media (min-width: 48rem) {
+  .hero::before {
+    /* Extend into the page margin without widening the viewport. */
+    inset: -3.75rem max(-9vw, 50% - 49vw) -3.75rem calc(50% - 1.5rem);
+    background-size:
+      17px 17px,
+      auto;
+    mask-image:
+      linear-gradient(to right, transparent, black 32%, black 80%, transparent),
+      linear-gradient(to top, transparent, black 16%, black 84%, transparent);
+  }
+}

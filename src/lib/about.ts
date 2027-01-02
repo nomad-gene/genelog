@@ -13,16 +13,19 @@ export const ABOUT = {
   // One entry per locale
   bio: {
     ko: [
-      '오사카에서 시스템 엔지니어로 일하고 있는 개발자입니다.',
-      '이 블로그에는 만들면서 부딪힌 것들과 일본에서의 일상을 기록합니다.',
+      '홈에 있는 건 핀이고, 이쪽이 접니다.',
+      '글이 뜸해질 때마다 에디터 탓을 하다가 이번엔 아예 블로그를 직접 만들었어요.',
+      '주로 개발하다 막힌 얘기를 씁니다. 가끔은 겨울에 빨래가 영 안 마른다는 얘기도 쓰고요.',
     ],
     ja: [
-      '大阪でシステムエンジニアとして働いている開発者です。',
-      'このブログには、作りながらぶつかったことや日本での日常を記録しています。',
+      'トップページにいるのがフィンで、こっちが私です。',
+      '更新が途絶えるたびにエディタのせいにしてたので、今回はブログごと自分で作ってみました。',
+      'たいていは開発中に詰まった話を書いてます。たまに、冬場は洗濯物がちっとも乾かないなんて話も。',
     ],
     en: [
-      "I'm a developer working as a systems engineer in Osaka.",
-      'This blog is where I log what I run into while building things, plus everyday life in Japan.',
+      "That's Finn on the homepage. This is me.",
+      'Every time I stopped writing, I blamed the editor. So this time I built the blog myself.',
+      'Most of my posts are about things I get stuck on while coding. One is about trying to dry towels in winter.',
     ],
   },
   // Skills only; tools like pnpm or oxlint are left out
