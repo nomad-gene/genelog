@@ -1,9 +1,12 @@
 {
   "Site": {
     "description": "作って、壊して、学んだことを残す開発ブログ。開発ノートと日本での日常。",
-    "intro": "作って、壊して、学んだことを残す開発ブログ。開発ノートと日本での日常を記録しています。"
+    "greeting": "日本で働いている<line><name>ジン</name>です。</line>",
+    "intro": "開発のことも、日々のあれこれも、気ままに書いてみようと思います。"
   },
   "Common": {
+    "playWithCat": "猫たちと遊ぶ",
+    "meow": "にゃー",
     "postCount": "{count}件の記事",
     "parts": "{count}本",
     "minutes": "{minutes}分",
@@ -15,12 +18,15 @@
     "openMenu": "メニューを開く",
     "closeMenu": "メニューを閉じる",
     "switchLanguage": "言語を切り替える",
+    "languages": { "ko": "한국어", "ja": "日本語", "en": "English" },
     "settings": "設定",
     "closeSettings": "設定を閉じる",
     "mainNav": "メインメニュー",
     "backToTop": "先頭へ戻る"
   },
   "Home": {
+    "blogIndex": "ブログの目次",
+    "aboutLink": "ジンのプロフィールを見る",
     "picksHint": "おすすめの記事"
   },
   "Posts": {
@@ -67,8 +73,9 @@
     "description": "{title} カテゴリーの記事"
   },
   "About": {
+    "description": "大阪でシステムエンジニアをしている{name}です。開発中に詰まったことや、大阪での暮らしについて書いています。",
     "profile": "詳しい自己紹介とポートフォリオ",
-    "github": "コードとこのブログのソース",
+    "photoAlt": "{name}のプロフィール写真",
     "comingSoon": "準備中"
   },
   "NotFound": {

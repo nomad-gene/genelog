@@ -1,0 +1,90 @@
+.cat svg {
+  transform: scaleX(var(--facing, 1));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tail {
+    transform-origin: 7px 10px;
+    animation: wag 1.15s ease-in-out infinite alternate;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .eyes {
+    animation: blink 4.4s step-end infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  .cat[data-walking='true'] .paws path {
+    animation: stride 0.3s steps(2) infinite alternate;
+  }
+
+  .cat[data-walking='true'] .paws path:last-child {
+    animation-direction: alternate-reverse;
+  }
+
+  .cat[data-walking='true'] .body {
+    animation: bounce 0.3s ease-in-out infinite;
+  }
+
+  /* Scratching: front paws claw fast and the body leans into it */
+  .cat[data-action='scratch'] .paws path {
+    animation: claw 0.16s steps(2) infinite alternate;
+  }
+
+  .cat[data-action='scratch'] .paws path:last-child {
+    animation-direction: alternate-reverse;
+  }
+
+  .cat[data-action='scratch'] .body {
+    transform-origin: 14px 14px;
+    animation: lean 0.32s ease-in-out infinite alternate;
+  }
+}
+
+@keyframes wag {
+  from {
+    transform: rotate(-15deg);
+  }
+  to {
+    transform: rotate(16deg);
+  }
+}
+
+@keyframes blink {
+  96% {
+    opacity: 0;
+  }
+}
+
+@keyframes stride {
+  from {
+    transform: translateX(-1px);
+  }
+  to {
+    transform: translateX(1px);
+  }
+}
+
+@keyframes claw {
+  from {
+    transform: translate(0, 0);
+  }
+  to {
+    transform: translate(1px, -2px);
+  }
+}
+
+@keyframes lean {
+  from {
+    transform: rotate(-4deg);
+  }
+  to {
+    transform: rotate(-7deg) translateX(0.5px);
+  }
+}
+
+@keyframes bounce {
+  50% {
+    transform: translateY(-0.65px);
+  }
+}

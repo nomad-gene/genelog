@@ -4,7 +4,7 @@
  * script in <head> before first paint, so static pages stay static and nothing flickers.
  */
 export const TWEAKS = {
-  grain: { cookie: 'glog-grain', values: ['off', 'on'], fallback: 'on' },
+  grain: { cookie: 'glog-grain', values: ['off', 'on'], fallback: 'off' },
   tilt: { cookie: 'glog-tilt', values: ['0', '1', '2', '3'], fallback: '1' },
   sidebar: {
     cookie: 'glog-sidebar',

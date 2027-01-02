@@ -6,7 +6,6 @@ export const SITE_CONFIG = {
   motto: {
     lead: 'Log what you',
     words: ['build.', 'break.', 'learn.'],
-    orbit: 'LOG WHAT YOU BUILD · BREAK · LEARN · GENELOG · ',
   },
 } as const;
 

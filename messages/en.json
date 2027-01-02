@@ -1,9 +1,12 @@
 {
   "Site": {
     "description": "A dev blog for logging what I build, break and learn. Dev notes and everyday life in Japan.",
-    "intro": "A dev blog for logging what I build, break and learn. Dev notes and everyday life in Japan."
+    "greeting": "I’m <name>Jin</name>. <line>I work in Japan.</line>",
+    "intro": "I thought I’d write a bit about software development and everyday life."
   },
   "Common": {
+    "playWithCat": "Play with the cats",
+    "meow": "meow",
     "postCount": "{count, plural, one {# post} other {# posts}}",
     "parts": "{count, plural, one {# part} other {# parts}}",
     "minutes": "{minutes} min",
@@ -15,12 +18,15 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "switchLanguage": "Switch language",
+    "languages": { "ko": "한국어", "ja": "日本語", "en": "English" },
     "settings": "Settings",
     "closeSettings": "Close settings",
     "mainNav": "Main",
     "backToTop": "Back to top"
   },
   "Home": {
+    "blogIndex": "Blog index",
+    "aboutLink": "About Jin",
     "picksHint": "Hand-picked"
   },
   "Posts": {
@@ -67,8 +73,9 @@
     "description": "Posts in {title}"
   },
   "About": {
+    "description": "I'm {name}, a systems engineer in Osaka. I write about the things I get stuck on while coding and everyday life in Japan.",
     "profile": "Full profile and portfolio",
-    "github": "Code, including this blog",
+    "photoAlt": "Photo of {name}",
     "comingSoon": "Coming soon"
   },
   "NotFound": {

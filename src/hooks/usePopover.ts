@@ -23,7 +23,7 @@ export function usePopover() {
     if (!open && rect) {
       setAnchor({
         top: rect.bottom + 8,
-        right: window.innerWidth - rect.right,
+        right: document.documentElement.clientWidth - rect.right,
       });
     }
     setOpen((prev) => !prev);

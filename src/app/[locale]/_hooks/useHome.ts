@@ -1,6 +1,6 @@
-import { useLocale, useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 import { PATH } from '@/lib/paths';
-import { getAllPostMeta, getAllSeries } from '@/lib/posts';
+import { getAllPostMeta, getAllSeries, getAllTags } from '@/lib/posts';
 import type { PostMeta } from '@/lib/posts';
 import { SITE_CONFIG } from '@/lib/site';
 
@@ -18,12 +18,8 @@ const categoryPath = (post: PostMeta) => post.category.join('/');
  */
 export function useHome() {
   const locale = useLocale();
-  const t = useTranslations('Site');
-  const { motto, profileImage, name } = SITE_CONFIG;
   const posts = getAllPostMeta(locale);
-
-  // The first word is repeated at the end so the vertical cycle loops seamlessly.
-  const mottoWords = [...motto.words, motto.words[0]];
+  const allSeries = getAllSeries();
 
   const picks = posts
     .slice(HOME_LATEST_COUNT)
@@ -37,20 +33,18 @@ export function useHome() {
       category: categoryPath(post),
     }));
 
-  const series = getAllSeries()
-    .slice(0, HOME_SERIES_COUNT)
-    .map((item) => ({
-      ...item,
-      href: PATH.seriesDetail(item.slug),
-    }));
+  const series = allSeries.slice(0, HOME_SERIES_COUNT).map((item) => ({
+    ...item,
+    href: PATH.seriesDetail(item.slug),
+  }));
 
   return {
-    mottoLead: motto.lead,
-    mottoWords,
-    orbitText: motto.orbit,
-    intro: t('intro'),
-    profileImage,
-    profileAlt: `${name} profile`,
+    profileImage: SITE_CONFIG.profileImage,
+    indexLinks: [
+      { href: PATH.pages, label: 'Posts', count: posts.length },
+      { href: PATH.series, label: 'Series', count: allSeries.length },
+      { href: PATH.tags, label: 'Tags', count: getAllTags().length },
+    ],
     latestPosts: posts.slice(0, HOME_LATEST_COUNT),
     picks,
     series,

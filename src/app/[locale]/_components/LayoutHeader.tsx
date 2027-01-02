@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
@@ -164,11 +164,12 @@ function LayoutNav() {
                 key={lang}
                 href={pathname}
                 locale={lang}
+                lang={lang}
                 onClick={closeMenu}
                 aria-current={lang === locale ? 'true' : undefined}
-                className="grid size-11 place-items-center rounded-lg font-mono text-sm text-muted hover:bg-soft aria-[current=true]:bg-foreground aria-[current=true]:text-background"
+                className="grid min-h-11 place-items-center rounded-lg px-2 text-[14px] whitespace-nowrap text-muted hover:bg-soft aria-[current=true]:bg-accent/10 aria-[current=true]:font-semibold aria-[current=true]:text-accent"
               >
-                {LOCALE_LABEL[lang]}
+                {t(`languages.${lang}`)}
               </Link>
             ))}
           </nav>
@@ -191,12 +192,6 @@ function LayoutNav() {
   );
 }
 
-const LOCALE_LABEL: Record<string, string> = {
-  ko: 'KO',
-  ja: 'JA',
-  en: 'EN',
-};
-
 /**
  * Language switcher
  * Client Component
@@ -215,6 +210,7 @@ function LayoutLocaleSwitcher() {
     anchor,
   } = useLocaleSwitcher();
   const t = useTranslations('Header');
+  const panelId = useId();
 
   return (
     <>
@@ -222,20 +218,24 @@ function LayoutLocaleSwitcher() {
         ref={triggerRef}
         type="button"
         onClick={toggle}
-        aria-label={t('switchLanguage')}
+        aria-label={`${t('switchLanguage')} (${t(`languages.${activeLocale}`)})`}
+        aria-controls={open ? panelId : undefined}
         aria-expanded={open}
-        className={
-          open
-            ? 'flex h-9 w-10 shrink-0 items-center justify-center rounded-lg bg-foreground font-mono text-xs font-medium text-background'
-            : 'flex h-9 w-10 shrink-0 items-center justify-center rounded-lg border border-line font-mono text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-foreground'
-        }
+        className="group flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line px-2.5 font-mono text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-foreground aria-expanded:border-accent/35 aria-expanded:bg-accent/5 aria-expanded:text-accent"
       >
-        <span
-          key={activeLocale}
-          className="[animation:locale-fade-in_0.25s_ease]"
+        {activeLocale.toUpperCase()}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 16 16"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.6"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="size-3.5 transition-transform group-aria-expanded:rotate-180"
         >
-          {LOCALE_LABEL[activeLocale] ?? activeLocale.toUpperCase()}
-        </span>
+          <path d="m4 6 4 4 4-4" />
+        </svg>
       </button>
 
       {open && anchor
@@ -248,10 +248,12 @@ function LayoutLocaleSwitcher() {
                 onClick={close}
                 className="fixed inset-0 z-40 cursor-default"
               />
-              <div
+              <nav
+                id={panelId}
+                aria-label={t('switchLanguage')}
                 ref={panelRef}
                 style={{ top: anchor.top, right: anchor.right }}
-                className="fixed z-50 w-32 rounded-2xl border border-line bg-card p-1.5 shadow-lg"
+                className="fixed z-50 w-44 rounded-xl border border-line bg-card p-1.5 shadow-[0_8px_30px_-8px_#17294b30] dark:shadow-black/40"
               >
                 {locales.map((locale) => {
                   const active = locale === activeLocale;
@@ -260,19 +262,40 @@ function LayoutLocaleSwitcher() {
                       key={locale}
                       href={pathname}
                       locale={locale}
+                      lang={locale}
                       onClick={close}
+                      onBlur={(event) => {
+                        if (!panelRef.current?.contains(event.relatedTarget))
+                          close();
+                      }}
                       aria-current={active ? 'true' : undefined}
-                      className={
-                        active
-                          ? 'flex items-center rounded-xl bg-foreground px-3 py-2 font-mono text-sm font-medium text-background'
-                          : 'flex items-center rounded-xl px-3 py-2 font-mono text-sm font-medium text-muted transition-colors hover:bg-soft hover:text-foreground'
-                      }
+                      className="flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm transition-colors hover:bg-soft aria-[current=true]:bg-accent/10 aria-[current=true]:font-semibold aria-[current=true]:text-accent"
                     >
-                      {LOCALE_LABEL[locale] ?? locale.toUpperCase()}
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-xs opacity-75"
+                      >
+                        {locale.toUpperCase()}
+                      </span>
+                      {t(`languages.${locale}`)}
+                      {active && (
+                        <svg
+                          aria-hidden="true"
+                          viewBox="0 0 20 20"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className="ml-auto size-4"
+                        >
+                          <path d="m4 10 4 4 8-8" />
+                        </svg>
+                      )}
                     </Link>
                   );
                 })}
-              </div>
+              </nav>
             </>,
             document.body,
           )
