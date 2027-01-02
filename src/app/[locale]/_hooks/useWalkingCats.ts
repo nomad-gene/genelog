@@ -5,7 +5,7 @@ import type { MouseEvent } from 'react';
 import { between, catReaction, pickOne, TAP_STREAK_MS } from '@/lib/cats';
 
 /** Things a cat can go and do at a scenery piece (`data-spot` on the piece) */
-type SpotKind = 'scratch' | 'box';
+type SpotKind = 'scratch' | 'box' | 'yarn';
 
 type Plan = {
   spot: HTMLElement;
@@ -37,6 +37,10 @@ type Cat = {
   /** Taps in the current streak */
   taps: number;
   tapAt: number;
+  /** Swipes left at the yarn ball before the cat loses interest */
+  bats: number;
+  /** The yarn ball the cat will chase once it stops rolling */
+  chasing: HTMLElement | null;
 };
 
 /** Words the cats say, in the reader's language */
@@ -47,6 +51,7 @@ export type CatLines = {
 };
 
 const RUN_SPEED = 140;
+const CHASE_SPEED = 80;
 const REST_MIN = 1800;
 const REST_MAX = 5200;
 const CHATTER_MIN = 5000;
@@ -56,6 +61,8 @@ const SPOT_CHANCE = 0.4;
 const SCRATCH_TIME = 2400;
 const BOX_MIN = 4000;
 const BOX_MAX = 7500;
+const BAT_TIME = 450;
+const ROLL_TIME = 900;
 
 function prefersReducedMotion() {
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -90,13 +97,16 @@ function showMood(cat: HTMLElement, mood: 'purr' | 'hiss', bubble: string) {
 /** Drop the spot a cat was walking to */
 function dropPlan(cat: Cat) {
   if (cat.plan) delete cat.plan.spot.dataset.busy;
+  if (cat.chasing) delete cat.chasing.dataset.busy;
   cat.plan = null;
+  cat.chasing = null;
 }
 
 /** Get up from the spot a cat was busy at */
 function leave(cat: Cat) {
   if (cat.action) delete cat.action.spot.dataset.busy;
   cat.action = null;
+  cat.bats = 0;
   delete cat.el.dataset.action;
 }
 
@@ -104,6 +114,30 @@ function leave(cat: Cat) {
 function release(cat: Cat) {
   dropPlan(cat);
   leave(cat);
+}
+
+/**
+ * Roll the yarn ball away from the cat that batted it; it bounces off a wall
+ * it is too close to
+ */
+function rollYarn(track: HTMLElement, yarn: HTMLElement, direction: number) {
+  const area = track.getBoundingClientRect();
+  const box = yarn.getBoundingClientRect();
+  const room = (dir: number) =>
+    dir > 0 ? area.right - box.right : box.left - area.left;
+  const dir = room(direction) < 24 ? -direction : direction;
+  const by = Math.min(between(40, 110), Math.max(0, room(dir) - 4));
+  const from = Number(yarn.dataset.offset ?? 0);
+  const to = from + dir * by;
+  yarn.dataset.offset = String(to);
+  yarn.style.translate = `${to}px 0`;
+  yarn.animate(
+    {
+      translate: [`${from}px 0`, `${to}px 0`],
+      rotate: ['0deg', `${dir * by * 6}deg`],
+    },
+    { duration: ROLL_TIME, easing: 'cubic-bezier(.2,.7,.3,1)' },
+  );
 }
 
 /**
@@ -173,6 +207,8 @@ export function useWalkingCats(count: number, lines: CatLines) {
               chewAt: 0,
               taps: 0,
               tapAt: 0,
+              bats: 0,
+              chasing: null,
             },
           ]
         : [],
@@ -206,6 +242,9 @@ export function useWalkingCats(count: number, lines: CatLines) {
       if (plan.kind === 'box') {
         cat.actionUntil = now + between(BOX_MIN, BOX_MAX);
         cat.chewAt = now + between(900, 1800);
+      } else if (plan.kind === 'yarn') {
+        cat.actionUntil = now + BAT_TIME;
+        if (cat.bats <= 0) cat.bats = Math.ceil(between(0, 3));
       } else {
         cat.actionUntil = now + SCRATCH_TIME;
         plan.spot.animate(
@@ -218,6 +257,22 @@ export function useWalkingCats(count: number, lines: CatLines) {
     /** While at a spot: chew on the box now and then, then leave (hopping out of a box) */
     function stay(cat: Cat, now: number) {
       const action = cat.action!;
+      if (action.kind === 'yarn' && now >= cat.actionUntil) {
+        // Bat the ball, then chase it while still interested
+        rollYarn(track, action.spot, action.facing);
+        const bats = cat.bats - 1;
+        cat.action = null;
+        delete cat.el.dataset.action;
+        cat.bats = bats;
+        cat.restUntil = now + ROLL_TIME;
+        if (bats > 0) {
+          cat.chasing = action.spot;
+        } else {
+          delete action.spot.dataset.busy;
+          pickTarget(cat);
+        }
+        return;
+      }
       if (now >= cat.actionUntil) {
         if (action.kind === 'box') {
           cat.el.animate(
@@ -271,9 +326,20 @@ export function useWalkingCats(count: number, lines: CatLines) {
 
       const running = cat.goal !== null;
       if (!running && now < cat.restUntil) return;
+      if (!running && cat.chasing) {
+        const yarn = cat.chasing;
+        cat.chasing = null;
+        cat.target = planSpot(track, cat, yarn);
+      }
 
       const target = cat.goal ?? cat.target;
-      const stride = ((running ? RUN_SPEED : cat.speed) * elapsed) / distance;
+      // A cat after the yarn ball trots; otherwise it strolls
+      const speed = running
+        ? RUN_SPEED
+        : cat.plan?.kind === 'yarn'
+          ? CHASE_SPEED
+          : cat.speed;
+      const stride = (speed * elapsed) / distance;
       const direction = target > cat.position ? 1 : -1;
       cat.el.style.setProperty('--facing', String(direction));
 
@@ -356,6 +422,39 @@ export function useWalkingCats(count: number, lines: CatLines) {
     const spot = (event.target as Element).closest<HTMLElement>('[data-spot]');
     // The cat already sitting at the clicked piece, if any
     const occupant = spot && all.find((cat) => cat.action?.spot === spot);
+
+    // A click on the yarn rolls it away from the click; the cat playing with it
+    // (or the nearest idle one) chases it
+    if (!reduced && event.detail && spot?.dataset.spot === 'yarn') {
+      const area = event.currentTarget.getBoundingClientRect();
+      const box = spot.getBoundingClientRect();
+      const center = box.left + box.width / 2;
+      rollYarn(event.currentTarget, spot, event.clientX < center ? 1 : -1);
+      const holder = all.find(
+        (cat) =>
+          cat.plan?.spot === spot ||
+          cat.action?.spot === spot ||
+          cat.chasing === spot,
+      );
+      const idle = all.filter((cat) => !cat.action && cat.goal === null);
+      const cat =
+        holder ??
+        nearestCat((center - area.left) / area.width, idle.length ? idle : all);
+      if (holder) {
+        holder.plan = null;
+        holder.action = null;
+        delete holder.el.dataset.action;
+      } else {
+        dropPlan(cat);
+        leave(cat);
+      }
+      spot.dataset.busy = '';
+      cat.chasing = spot;
+      cat.goal = null;
+      if (cat.bats <= 0) cat.bats = Math.ceil(between(0, 3));
+      cat.restUntil = performance.now() + ROLL_TIME * 0.5;
+      return;
+    }
 
     // A click on a free scenery piece sends the nearest idle cat to play with it
     if (

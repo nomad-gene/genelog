@@ -40,14 +40,15 @@ export function CatTower({ className = '' }: { className?: string }) {
 /**
  * Pixel yarn ball
  * Server Component
- * @returns A ball of yarn with a loose thread
+ * @returns A ball of yarn with a loose thread; cats bat it and chase it as it rolls
  */
 export function YarnBall({ className = '' }: { className?: string }) {
   return (
     <svg
       {...PIXEL}
+      data-spot="yarn"
       viewBox="0 0 12 7"
-      className={`absolute bottom-0 h-3 md:h-3.5 ${className}`}
+      className={`absolute bottom-0 h-3.5 md:h-4 ${className}`}
     >
       <g fill="#f472b6">
         <path d="M2 0H5V1H6V2H7V5H6V6H5V7H2V6H1V5H0V2H1V1H2Z" />

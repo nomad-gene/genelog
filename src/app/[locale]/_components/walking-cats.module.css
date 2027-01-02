@@ -55,6 +55,16 @@
     animation: lean 0.32s ease-in-out infinite alternate;
   }
 
+  /* Batting the yarn: crouch forward and swipe quickly */
+  .cat[data-action='yarn'] .paws path {
+    animation: claw 0.11s steps(2) 4 alternate;
+  }
+
+  .cat[data-action='yarn'] .body {
+    transform-origin: 14px 14px;
+    animation: pounce 0.45s ease-out;
+  }
+
   /* In a box: the head bobs while looking around */
   .cat[data-action='box'] .body {
     animation: peek 1.8s ease-in-out infinite alternate;
@@ -104,6 +114,15 @@
   }
   to {
     transform: rotate(-7deg) translateX(0.5px);
+  }
+}
+
+@keyframes pounce {
+  40% {
+    transform: rotate(6deg) translateY(1px);
+  }
+  70% {
+    transform: rotate(-3deg);
   }
 }
 
