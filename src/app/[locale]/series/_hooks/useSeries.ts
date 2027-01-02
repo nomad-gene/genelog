@@ -17,7 +17,9 @@ export function useSeries() {
       ...item,
       href: PATH.seriesDetail(item.slug),
       started: parts[0]?.date,
-      preview: parts.slice(0, PREVIEW_COUNT).map((post) => post.title),
+      preview: parts
+        .slice(0, PREVIEW_COUNT)
+        .map(({ title, url }) => ({ title, url })),
       more: Math.max(0, parts.length - PREVIEW_COUNT),
     };
   });

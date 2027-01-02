@@ -8,13 +8,17 @@ export type SearchDoc = {
   date: string;
   tags: string[];
   category: string;
+  /** Full body text: searched, never sent back with hits */
   body: string;
+  /** Start of the body, stored for excerpts so the index stays small */
+  snippet: string;
 };
 
-export type SearchHit = Pick<
-  SearchDoc,
-  'id' | 'title' | 'description' | 'date'
->;
+/** A result as shown in the list, with title and excerpt split for highlighting. */
+export type SearchHit = Pick<SearchDoc, 'id' | 'date'> & {
+  title: HighlightPart[];
+  description: HighlightPart[];
+};
 
 // Scripts where words run together (Japanese) or a word carries its
 // particles and compounds (Korean "리액트를", "타입스크립트")
@@ -63,7 +67,7 @@ const SEARCH_OPTIONS: SearchOptions = {
 /** Shared by the build-time index route and the client that loads it. */
 export const SEARCH_INDEX_OPTIONS: Options<SearchDoc> = {
   fields: ['title', 'description', 'tags', 'category', 'body'],
-  storeFields: ['title', 'description', 'date'],
+  storeFields: ['title', 'description', 'date', 'snippet'],
   // tags is an array; join it so the tokenizer sees one string
   extractField: (doc, field) => {
     const value = doc[field as keyof SearchDoc];
@@ -72,6 +76,81 @@ export const SEARCH_INDEX_OPTIONS: Options<SearchDoc> = {
   tokenize,
   searchOptions: SEARCH_OPTIONS,
 };
+
+/** Text split for display; `match` parts get highlighted. */
+export type HighlightPart = { text: string; match: boolean };
+
+/**
+ * Regex matching any word of the query, longest first.
+ * Only literal letters and numbers are used, never query syntax.
+ */
+export function searchPattern(query: string) {
+  const words = query.normalize('NFC').match(WORD);
+  if (!words) return null;
+  return new RegExp(
+    '(' + words.toSorted((a, b) => b.length - a.length).join('|') + ')',
+    'iu',
+  );
+}
+
+// Excerpt context around a body match, in UTF-16 units
+const EXCERPT_BEFORE = 20;
+const EXCERPT_AFTER = 60;
+
+function isLowSurrogate(text: string, index: number) {
+  const code = text.charCodeAt(index);
+  return code >= 0xdc00 && code <= 0xdfff;
+}
+
+/**
+ * Text to show under a hit: the description, or a slice of the body around the
+ * first match when the description doesn't contain one.
+ */
+export function resultExcerpt(
+  description: string,
+  // Missing when an index built before snippets existed is served
+  snippet: string | undefined,
+  query: string,
+) {
+  const pattern = searchPattern(query);
+  // NFC like the tokenizer, so a decomposed post still finds its match
+  const text = (snippet ?? '').normalize('NFC');
+  if (!pattern || !text || pattern.test(description.normalize('NFC'))) {
+    return description;
+  }
+  const match = pattern.exec(text);
+  if (!match) return description;
+  // The whole match plus some context, never cutting a surrogate pair in half
+  let start = Math.max(0, match.index - EXCERPT_BEFORE);
+  let end = match.index + match[0].length + EXCERPT_AFTER;
+  if (isLowSurrogate(text, start)) start -= 1;
+  if (isLowSurrogate(text, end)) end += 1;
+  return (
+    (start > 0 ? '…' : '') +
+    text.slice(start, end) +
+    (end < text.length ? '…' : '')
+  );
+}
+
+/** Splits text into matching and non-matching parts for highlighting. */
+export function highlightParts(text: string, query: string): HighlightPart[] {
+  const pattern = searchPattern(query);
+  const normalized = text.normalize('NFC');
+  if (!pattern) return [{ text: normalized, match: false }];
+  // A capturing split puts the matches at odd indexes
+  return normalized
+    .split(pattern)
+    .map((part, index) => ({ text: part, match: index % 2 === 1 }))
+    .filter((part) => part.text);
+}
+
+/** Body characters kept for excerpts; matches further in fall back to the description. */
+const SNIPPET_LENGTH = 1500;
+
+/** Start of the body for excerpts, cut on code points so no character is split. */
+export function toSearchSnippet(body: string): string {
+  return Array.from(body).slice(0, SNIPPET_LENGTH).join('');
+}
 
 /** Results shown per query. */
 export const SEARCH_LIMIT = 8;

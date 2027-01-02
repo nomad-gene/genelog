@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 
 // Mouse/trackpad only (no phones), and not for people who asked for less motion
 const MOTION_QUERY =
-  '(pointer: fine) and (prefers-reduced-motion: no-preference)';
+  '(min-width: 768px) and (pointer: fine) and (prefers-reduced-motion: no-preference)';
 
 export type RingColors = [string, string, string];
 

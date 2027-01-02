@@ -78,7 +78,7 @@ export function useCategory(slugs: string[]) {
     /** e.g. "dev/language", for the prompt line */
     slugPath: slugs.join('/'),
     title: labels.join(' · '),
-    chips,
+    chips: chips.filter((chip) => chip.count > 0 || chip.active),
     posts,
   };
 }

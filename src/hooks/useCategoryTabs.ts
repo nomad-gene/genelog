@@ -30,5 +30,10 @@ export function useCategoryTabs(active?: string) {
     })),
   ];
 
-  return { tabs, tagsHref: PATH.tags };
+  return {
+    tabs: tabs.filter(
+      (tab) => tab.count > 0 || tab.active || tab.key === 'all',
+    ),
+    tagsHref: PATH.tags,
+  };
 }

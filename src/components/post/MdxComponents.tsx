@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import { Link } from '@/i18n/navigation';
+import { HeadingAnchor } from './HeadingAnchor';
 import { MdxImageZoom } from './MdxImageZoom';
 import { MdxMermaid } from './MdxMermaid';
 
@@ -20,15 +21,7 @@ function Heading({
   return (
     <Tag id={id} className={`group scroll-mt-24 ${className}`}>
       {children}
-      {id ? (
-        <a
-          href={`#${id}`}
-          aria-label="Link to this section"
-          className="ml-2 font-mono text-accent opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
-        >
-          #
-        </a>
-      ) : null}
+      {id && <HeadingAnchor id={id} />}
     </Tag>
   );
 }

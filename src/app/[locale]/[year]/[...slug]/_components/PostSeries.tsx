@@ -16,31 +16,20 @@ export function PostSeries({ year, slug }: PostSeriesProps) {
   if (!post.series || seriesPosts.length < 2) return null;
 
   return (
-    <section
-      aria-label="Series"
-      className="mb-10 rounded-xl border border-line bg-card/60 p-5"
-    >
-      <div className="flex items-baseline justify-between gap-4">
-        <p className="text-sm font-semibold">
-          <span className="mr-2 font-mono text-xs font-normal text-accent">
-            series
-          </span>
-          {seriesHref ? (
-            <Link
-              href={seriesHref}
-              className="transition-colors hover:text-accent"
-            >
-              {post.series}
-            </Link>
-          ) : (
-            post.series
-          )}
-        </p>
-        <span className="font-mono text-xs text-muted">
+    <details className="group mb-6 border-y border-line">
+      <summary className="flex min-h-12 list-none items-center gap-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+        <span>{post.series}</span>
+        <span className="shrink-0 font-mono text-xs font-normal text-accent">
           {seriesIndex + 1} / {seriesPosts.length}
         </span>
-      </div>
-      <ol className="mt-3 space-y-1 text-[14.5px]">
+        <span
+          aria-hidden="true"
+          className="ml-auto font-mono text-muted transition-transform group-open:rotate-45"
+        >
+          +
+        </span>
+      </summary>
+      <ol className="space-y-2 pb-3 text-[14.5px]">
         {seriesPosts.map((item, index) => {
           const current = index === seriesIndex;
           return (
@@ -64,6 +53,14 @@ export function PostSeries({ year, slug }: PostSeriesProps) {
           );
         })}
       </ol>
-    </section>
+      {seriesHref && (
+        <Link
+          href={seriesHref}
+          className="mb-4 inline-block font-mono text-xs text-accent"
+        >
+          series/ →
+        </Link>
+      )}
+    </details>
   );
 }

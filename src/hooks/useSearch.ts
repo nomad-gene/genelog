@@ -13,6 +13,8 @@ import { useRouter } from '@/i18n/navigation';
 import type { Locale } from '@/i18n/routing';
 import { PATH } from '@/lib/paths';
 import {
+  highlightParts,
+  resultExcerpt,
   SEARCH_INDEX_OPTIONS,
   SEARCH_LIMIT,
   type SearchDoc,
@@ -80,10 +82,13 @@ export function useSearch() {
       ? indexState.index
           .search(trimmed)
           .slice(0, SEARCH_LIMIT)
-          .map(({ id, title, description, date }) => ({
+          .map(({ id, title, description, snippet, date }) => ({
             id: String(id),
-            title,
-            description,
+            title: highlightParts(title, trimmed),
+            description: highlightParts(
+              resultExcerpt(description, snippet, trimmed),
+              trimmed,
+            ),
             date,
           }))
       : [];
@@ -111,7 +116,7 @@ export function useSearch() {
         !event.ctrlKey &&
         !event.altKey &&
         !isTypingTarget(event.target);
-      if (!modK && !slash) return;
+      if ((!modK && !slash) || document.querySelector('dialog[open]')) return;
       event.preventDefault();
       setOpen(true);
     };

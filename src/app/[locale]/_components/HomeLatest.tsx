@@ -1,30 +1,29 @@
+import { useTranslations } from 'next-intl';
 import { PostRow } from '@/components/post/PostRow';
-import { SectionHeading } from '@/components/SectionHeading';
-import { PATH } from '@/lib/paths';
 import { useHome } from '../_hooks/useHome';
+import { HomeLatestFilter } from './HomeLatestFilter';
 
 /**
  * Home latest posts
  * Server Component
- * @returns Newest posts as rows, with a link to the full list
+ * @returns Newest posts as rows with a category filter, or an empty notice
  */
 export function HomeLatest() {
   const { latestPosts } = useHome();
-
+  const t = useTranslations('Common');
   return (
-    <section className="animate-rise [animation-delay:550ms]">
-      <SectionHeading
-        title="Latest"
-        link={{ href: PATH.pages, label: 'ls posts/ →' }}
-      />
-      {latestPosts.length > 0 ? (
-        <div className="mt-2">
-          {latestPosts.map((post) => (
-            <PostRow key={post.url} post={post} />
-          ))}
-        </div>
+    <section className="animate-rise [animation-delay:300ms]">
+      {latestPosts.length ? (
+        <HomeLatestFilter
+          rows={latestPosts.map((post) => ({
+            url: post.url,
+            category: post.category[0],
+            label: post.categoryLabels[0],
+            content: <PostRow post={post} />,
+          }))}
+        />
       ) : (
-        <p className="mt-6 font-mono text-sm text-muted">No posts yet.</p>
+        <p className="text-muted">{t('empty')}</p>
       )}
     </section>
   );

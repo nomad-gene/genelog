@@ -69,6 +69,7 @@ export function MdxImageZoom({ src, alt, children }: MdxImageZoomProps) {
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-4 md:p-12">
                 <Image
                   ref={imageRef}
+                  loading="eager"
                   src={src}
                   alt={alt}
                   width={1200}

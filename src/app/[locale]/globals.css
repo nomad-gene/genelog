@@ -71,6 +71,35 @@ body {
   font-family: var(--font-sans);
 }
 
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+:lang(ko):is(h1, h2, h3, p, summary) {
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+.site-header {
+  transition: transform 220ms ease;
+}
+
+.site-header[data-hidden='true']:not(
+    :has(:focus-visible, [aria-expanded='true'], dialog[open])
+  ) {
+  transform: translateY(calc(-100% + 1px));
+}
+
+/* Keep the reading surface still, including when grain is enabled elsewhere. */
+body:has([data-post-body]) .site-backdrop {
+  opacity: 0.38;
+}
+
+body:has([data-post-body]) .site-grain {
+  animation: none;
+  opacity: 0.025;
+}
+
 /* In the base layer so utilities (cursor-default on backdrops, outline-none) still win */
 @layer base {
   /* Tailwind v4 resets buttons to cursor: default; anything clickable gets the hand */

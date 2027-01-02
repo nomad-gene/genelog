@@ -1,6 +1,5 @@
 import { PostBody } from './PostBody';
 import { PostHeader } from './PostHeader';
-import { PostLangNotice } from './PostLangNotice';
 import { PostNav } from './PostNav';
 import { PostSeries } from './PostSeries';
 import { PostSidebar } from './PostSidebar';
@@ -18,19 +17,16 @@ type ParentViewComponentProps = {
  */
 export function ParentViewComponent({ year, slug }: ParentViewComponentProps) {
   return (
-    <div className="mx-auto w-full max-w-6xl flex-1 px-6 pt-16 pb-24">
+    <div className="mx-auto w-full max-w-6xl flex-1 px-6 pt-8 pb-24 md:pt-12">
       <PostSidebar year={year} slug={slug}>
-        <article>
+        <article className="mx-auto max-w-[62.5rem]">
           <PostHeader year={year} slug={slug} />
-          <div className="mt-12 lg:grid lg:grid-cols-[minmax(0,1fr)_13rem] lg:gap-14">
-            <div className="max-w-[46rem] min-w-0">
-              <PostLangNotice year={year} slug={slug} />
-              <PostToc year={year} slug={slug} variant="inline" />
+          <div className="mt-6 lg:mt-9 lg:grid lg:grid-cols-[minmax(0,1fr)_12rem] lg:gap-10">
+            <PostToc year={year} slug={slug}>
               <PostSeries year={year} slug={slug} />
               <PostBody year={year} slug={slug} />
               <PostNav year={year} slug={slug} />
-            </div>
-            <PostToc year={year} slug={slug} variant="sidebar" />
+            </PostToc>
           </div>
         </article>
       </PostSidebar>

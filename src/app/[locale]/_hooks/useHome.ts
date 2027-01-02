@@ -26,6 +26,7 @@ export function useHome() {
   const mottoWords = [...motto.words, motto.words[0]];
 
   const picks = posts
+    .slice(HOME_LATEST_COUNT)
     .filter((post) => post.pick)
     .slice(0, HOME_PICK_COUNT)
     .map((post, index) => ({
@@ -36,14 +37,12 @@ export function useHome() {
       category: categoryPath(post),
     }));
 
-  // Bar length is relative to the longest series.
-  const allSeries = getAllSeries();
-  const maxSeriesCount = Math.max(1, ...allSeries.map((item) => item.count));
-  const series = allSeries.slice(0, HOME_SERIES_COUNT).map((item) => ({
-    ...item,
-    href: PATH.seriesDetail(item.slug),
-    percent: Math.round((item.count / maxSeriesCount) * 100),
-  }));
+  const series = getAllSeries()
+    .slice(0, HOME_SERIES_COUNT)
+    .map((item) => ({
+      ...item,
+      href: PATH.seriesDetail(item.slug),
+    }));
 
   return {
     mottoLead: motto.lead,

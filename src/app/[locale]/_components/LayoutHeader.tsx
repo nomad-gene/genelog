@@ -1,13 +1,17 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import { BottomSheet } from '@/components/BottomSheet';
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
+import { useLogoOrbit } from '@/hooks/useLogoOrbit';
 import { usePopover } from '@/hooks/usePopover';
+import { useScrollHeader } from '@/hooks/useScrollHeader';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
 import { useTweaks } from '@/hooks/useTweaks';
 import { Link, usePathname } from '@/i18n/navigation';
+import { routing } from '@/i18n/routing';
 import { PATH } from '@/lib/paths';
 import { SITE_CONFIG } from '@/lib/site';
 import { LayoutSearch } from './LayoutSearch';
@@ -18,19 +22,7 @@ import { LayoutSearch } from './LayoutSearch';
  * @returns Logo link
  */
 function LayoutLogo() {
-  const dotRef = useRef<SVGCircleElement>(null);
-
-  function orbit() {
-    const dot = dotRef.current;
-    if (!dot || dot.getAnimations().length > 0) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-
-    // Finish the orbit even when the pointer leaves the logo early.
-    dot.animate(
-      [{ transform: 'rotate(0turn)' }, { transform: 'rotate(1turn)' }],
-      { duration: 800, easing: 'ease-in-out' },
-    );
-  }
+  const { dotRef, orbit } = useLogoOrbit();
 
   return (
     <Link
@@ -59,7 +51,7 @@ function LayoutLogo() {
           className="origin-[13.5px_16px] fill-accent"
         />
       </svg>
-      <span className="max-[375px]:sr-only">
+      <span>
         {SITE_CONFIG.name}
         <span
           aria-hidden="true"
@@ -79,10 +71,6 @@ const NAV_LINKS = [
   { href: PATH.about, label: 'About' },
 ];
 
-function isActivePath(pathname: string, href: string) {
-  return pathname === href || pathname.startsWith(`${href}/`);
-}
-
 /**
  * Main navigation
  * Client Component
@@ -90,8 +78,15 @@ function isActivePath(pathname: string, href: string) {
  */
 function LayoutNav() {
   const t = useTranslations('Header');
-  const { open, toggle, close, triggerRef, panelRef } = usePopover();
   const pathname = usePathname();
+  const locale = useLocale();
+  const menuRef = useRef<HTMLDialogElement>(null);
+  const closeMenu = () => menuRef.current?.close();
+  const links = NAV_LINKS.map((item) => ({
+    ...item,
+    // A section stays active on its child pages (/series/foo)
+    active: pathname === item.href || pathname.startsWith(`${item.href}/`),
+  }));
 
   return (
     <>
@@ -99,114 +94,99 @@ function LayoutNav() {
         aria-label={t('mainNav')}
         className="hidden items-center gap-1 text-sm font-medium md:flex"
       >
-        {NAV_LINKS.map((item) => {
-          const active = isActivePath(pathname, item.href);
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-current={active ? 'page' : undefined}
-              className={
-                active
-                  ? 'rounded-lg bg-soft px-3 py-2 text-foreground'
-                  : 'rounded-lg px-3 py-2 text-muted transition-colors hover:bg-soft hover:text-foreground'
-              }
-            >
-              {item.label}
-            </Link>
-          );
-        })}
+        {links.map((item) => (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={item.active ? 'page' : undefined}
+            className={
+              item.active
+                ? 'rounded-lg bg-soft px-3 py-2 text-foreground'
+                : 'rounded-lg px-3 py-2 text-muted transition-colors hover:bg-soft hover:text-foreground'
+            }
+          >
+            {item.label}
+          </Link>
+        ))}
       </nav>
 
       <button
-        ref={triggerRef}
         type="button"
-        onClick={toggle}
-        aria-label={open ? t('closeMenu') : t('openMenu')}
-        aria-expanded={open}
-        className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-sm text-muted transition-colors hover:bg-soft hover:text-foreground md:hidden"
+        aria-label={t('openMenu')}
+        aria-haspopup="dialog"
+        onClick={() => menuRef.current?.showModal()}
+        className="grid size-11 place-items-center rounded-lg text-muted hover:bg-soft md:hidden"
       >
-        <span aria-hidden="true">{open ? '✕' : '☰'}</span>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 24 24"
+          width="21"
+          height="21"
+          stroke="currentColor"
+          strokeWidth="1.8"
+          strokeLinecap="round"
+        >
+          <path d="M3 6h18M3 12h18M3 18h18" />
+        </svg>
       </button>
-
-      {open
-        ? createPortal(
-            <>
-              <button
-                type="button"
-                tabIndex={-1}
+      <BottomSheet
+        dialogRef={menuRef}
+        label={t('mainNav')}
+        closeLabel={t('closeMenu')}
+        breakpoint="md"
+      >
+        <nav aria-label={t('mainNav')}>
+          {links.map((item, index) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              onClick={closeMenu}
+              aria-current={item.active ? 'page' : undefined}
+              className="flex items-center gap-4 rounded-xl px-3 py-3 font-semibold hover:bg-soft aria-[current=page]:bg-soft aria-[current=page]:text-accent"
+            >
+              <span
                 aria-hidden="true"
-                onClick={close}
-                className="fixed inset-0 z-40 [animation:backdrop-fade-in_0.2s_ease] cursor-default bg-black/30 backdrop-blur-sm md:hidden"
-              />
-              <div
-                ref={panelRef}
-                className="fixed inset-x-0 bottom-0 z-50 [animation:sheet-slide-up_0.25s_ease-out] rounded-t-3xl border-t border-line bg-card pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl md:hidden"
+                className="font-mono text-xs font-normal text-muted"
               >
-                <div className="flex justify-center pt-2.5 pb-1">
-                  <span
-                    aria-hidden="true"
-                    className="h-1 w-10 rounded-full bg-line"
-                  />
-                </div>
-
-                <p className="px-6 pt-3 pb-2 font-mono text-xs tracking-wide text-muted uppercase">
-                  Navigation
-                </p>
-
-                <nav
-                  aria-label={t('mainNav')}
-                  className="flex flex-col px-3 pb-2"
-                >
-                  {NAV_LINKS.map((item, index) => {
-                    const active = isActivePath(pathname, item.href);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        onClick={close}
-                        aria-current={active ? 'page' : undefined}
-                        className={
-                          active
-                            ? 'flex items-center gap-3 rounded-2xl bg-soft px-3 py-3'
-                            : 'flex items-center gap-3 rounded-2xl px-3 py-3 transition-colors hover:bg-soft'
-                        }
-                      >
-                        <span className="w-5 font-mono text-xs text-muted">
-                          {String(index + 1).padStart(2, '0')}
-                        </span>
-                        <span className="flex-1 text-base font-semibold text-foreground">
-                          {item.label}
-                        </span>
-                        {active ? (
-                          <span
-                            aria-hidden="true"
-                            className="h-1.5 w-1.5 rounded-full bg-accent"
-                          />
-                        ) : (
-                          <span aria-hidden="true" className="text-muted">
-                            →
-                          </span>
-                        )}
-                      </Link>
-                    );
-                  })}
-                </nav>
-
-                <div className="border-t border-line p-3">
-                  <button
-                    type="button"
-                    onClick={close}
-                    className="w-full rounded-2xl bg-soft py-3 text-sm font-medium text-muted transition-colors hover:text-foreground"
-                  >
-                    Close
-                  </button>
-                </div>
-              </div>
-            </>,
-            document.body,
-          )
-        : null}
+                {String(index + 1).padStart(2, '0')}
+              </span>
+              {item.label}
+              <span aria-hidden="true" className="ml-auto text-muted">
+                →
+              </span>
+            </Link>
+          ))}
+        </nav>
+        <div className="mt-3 flex items-center justify-between border-t border-line py-3">
+          <nav aria-label={t('switchLanguage')} className="flex gap-1">
+            {routing.locales.map((lang) => (
+              <Link
+                key={lang}
+                href={pathname}
+                locale={lang}
+                onClick={closeMenu}
+                aria-current={lang === locale ? 'true' : undefined}
+                className="grid size-11 place-items-center rounded-lg font-mono text-sm text-muted hover:bg-soft aria-[current=true]:bg-foreground aria-[current=true]:text-background"
+              >
+                {LOCALE_LABEL[lang]}
+              </Link>
+            ))}
+          </nav>
+          <LayoutGithubLink />
+        </div>
+        <details className="group border-t border-line px-2">
+          <summary className="flex list-none items-center justify-between py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+            {t('settings')}{' '}
+            <span
+              aria-hidden="true"
+              className="transition-transform group-open:rotate-45"
+            >
+              +
+            </span>
+          </summary>
+          <LayoutSettingsControls />
+        </details>
+      </BottomSheet>
     </>
   );
 }
@@ -314,9 +294,87 @@ const TILT_OPTIONS = [
 ] as const;
 
 const SEGMENT_ACTIVE =
-  'rounded-lg border border-foreground bg-foreground px-2 py-1.5 font-mono text-xs font-medium text-background';
+  'max-md:min-h-11 rounded-lg border border-foreground bg-foreground px-2 py-1.5 font-mono text-xs font-medium text-background';
 const SEGMENT_IDLE =
-  'rounded-lg border border-line px-2 py-1.5 font-mono text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-foreground';
+  'max-md:min-h-11 rounded-lg border border-line px-2 py-1.5 font-mono text-xs font-medium text-muted transition-colors hover:bg-soft hover:text-foreground';
+
+/**
+ * Theme, grain and tilt controls
+ * Client Component
+ * @returns Segmented controls shared by the settings popover and the mobile menu
+ */
+function LayoutSettingsControls() {
+  const { mounted, theme, setTheme } = useThemeSettings();
+  const { grain, tilt, setGrain, setTilt } = useTweaks();
+  return (
+    <>
+      <fieldset>
+        <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
+          Theme
+        </legend>
+        <div className="grid grid-cols-3 gap-2">
+          {THEME_OPTIONS.map((option) => {
+            const active = mounted && theme === option.value;
+            return (
+              <button
+                key={option.value}
+                type="button"
+                onClick={() => setTheme(option.value)}
+                aria-pressed={active}
+                className={
+                  active
+                    ? 'flex flex-col items-center gap-1.5 rounded-xl border border-foreground bg-foreground px-2 py-3 text-background'
+                    : 'flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-3 text-muted transition-colors hover:bg-soft hover:text-foreground'
+                }
+              >
+                <span aria-hidden="true">{option.icon}</span>
+                <span className="text-xs font-medium">{option.label}</span>
+              </button>
+            );
+          })}
+        </div>
+      </fieldset>
+
+      <fieldset className="mt-4">
+        <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
+          Grain
+        </legend>
+        <div className="grid grid-cols-2 gap-1.5">
+          {GRAIN_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setGrain(option.value)}
+              aria-pressed={grain === option.value}
+              className={grain === option.value ? SEGMENT_ACTIVE : SEGMENT_IDLE}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="mt-4">
+        <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
+          Tilt
+        </legend>
+        <div className="grid grid-cols-4 gap-1.5">
+          {TILT_OPTIONS.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setTilt(option.value)}
+              aria-pressed={tilt === option.value}
+              className={tilt === option.value ? SEGMENT_ACTIVE : SEGMENT_IDLE}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+      </fieldset>
+    </>
+  );
+}
 
 const THEME_OPTIONS = [
   {
@@ -385,8 +443,6 @@ const THEME_OPTIONS = [
 function LayoutSettingsPanel() {
   const t = useTranslations('Header');
   const { open, toggle, close, triggerRef, panelRef, anchor } = usePopover();
-  const { mounted, theme, setTheme } = useThemeSettings();
-  const { grain, tilt, setGrain, setTilt } = useTweaks();
 
   return (
     <>
@@ -455,76 +511,7 @@ function LayoutSettingsPanel() {
                   </button>
                 </div>
 
-                <fieldset>
-                  <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
-                    Theme
-                  </legend>
-                  <div className="grid grid-cols-3 gap-2">
-                    {THEME_OPTIONS.map((option) => {
-                      const active = mounted && theme === option.value;
-                      return (
-                        <button
-                          key={option.value}
-                          type="button"
-                          onClick={() => setTheme(option.value)}
-                          aria-pressed={active}
-                          className={
-                            active
-                              ? 'flex flex-col items-center gap-1.5 rounded-xl border border-foreground bg-foreground px-2 py-3 text-background'
-                              : 'flex flex-col items-center gap-1.5 rounded-xl border border-line px-2 py-3 text-muted transition-colors hover:bg-soft hover:text-foreground'
-                          }
-                        >
-                          <span aria-hidden="true">{option.icon}</span>
-                          <span className="text-xs font-medium">
-                            {option.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </fieldset>
-
-                <fieldset className="mt-4">
-                  <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
-                    Grain
-                  </legend>
-                  <div className="grid grid-cols-2 gap-1.5">
-                    {GRAIN_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => setGrain(option.value)}
-                        aria-pressed={grain === option.value}
-                        className={
-                          grain === option.value ? SEGMENT_ACTIVE : SEGMENT_IDLE
-                        }
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
-
-                <fieldset className="mt-4">
-                  <legend className="mb-2 font-mono text-xs tracking-wide text-muted uppercase">
-                    Tilt
-                  </legend>
-                  <div className="grid grid-cols-4 gap-1.5">
-                    {TILT_OPTIONS.map((option) => (
-                      <button
-                        key={option.value}
-                        type="button"
-                        onClick={() => setTilt(option.value)}
-                        aria-pressed={tilt === option.value}
-                        className={
-                          tilt === option.value ? SEGMENT_ACTIVE : SEGMENT_IDLE
-                        }
-                      >
-                        {option.label}
-                      </button>
-                    ))}
-                  </div>
-                </fieldset>
+                <LayoutSettingsControls />
               </div>
             </>,
             document.body,
@@ -546,7 +533,7 @@ function LayoutGithubLink() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="GitHub"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-foreground"
+      className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-line text-muted transition-colors hover:bg-soft hover:text-foreground md:size-9"
     >
       <svg
         viewBox="0 0 24 24"
@@ -563,27 +550,63 @@ function LayoutGithubLink() {
 /**
  * Site header
  * Client Component
- * @returns Header
+ * @returns Sticky header with a reading progress bar, plus the back-to-top button
  */
 export function LayoutHeader() {
+  const { hidden, showTop, scrollToTop } = useScrollHeader();
+  const t = useTranslations('Header');
   return (
-    <header className="sticky top-0 z-30 border-b border-line bg-background/70 backdrop-blur-lg">
-      <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-6 max-[400px]:px-3">
-        <LayoutLogo />
-        <div className="flex items-center gap-3">
-          <LayoutNav />
-          <span
-            aria-hidden="true"
-            className="hidden h-5 w-px bg-line md:block"
-          />
-          <div className="flex items-center gap-1.5">
-            <LayoutSearch />
-            <LayoutLocaleSwitcher />
-            <LayoutSettingsPanel />
-            <LayoutGithubLink />
+    <>
+      <header
+        data-hidden={hidden}
+        className="site-header sticky top-0 z-30 border-b border-line bg-background/85 backdrop-blur-lg"
+      >
+        <div className="mx-auto flex h-[64px] w-full max-w-6xl items-center justify-between pr-3 pl-6 md:h-16 md:px-6">
+          <LayoutLogo />
+          <div className="flex items-center md:gap-3">
+            <LayoutNav />
+            <span
+              aria-hidden="true"
+              className="hidden h-5 w-px bg-line md:block"
+            />
+            <div className="max-md:order-first">
+              <LayoutSearch />
+            </div>
+            <div className="hidden items-center gap-1.5 md:flex">
+              <LayoutLocaleSwitcher />
+              <LayoutSettingsPanel />
+              <LayoutGithubLink />
+            </div>
           </div>
         </div>
-      </div>
-    </header>
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-full h-[2px] origin-left bg-accent"
+          style={{ transform: 'scaleX(var(--reading-progress, 0))' }}
+        />
+      </header>
+      {showTop && (
+        <button
+          type="button"
+          aria-label={t('backToTop')}
+          onClick={scrollToTop}
+          className="fixed right-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-20 grid size-11 place-items-center rounded-full border border-line bg-card text-foreground shadow-sm transition-colors hover:text-accent md:right-7"
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 20V4m-7 7 7-7 7 7" />
+          </svg>
+        </button>
+      )}
+    </>
   );
 }
