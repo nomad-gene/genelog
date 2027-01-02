@@ -1,5 +1,5 @@
 import { CategorySidebar } from '@/components/category/CategorySidebar';
-import { CatBox, CatTower, YarnBall } from './CatScenery';
+import { CatBox, CatCushion, CatTower, YarnBall } from './CatScenery';
 import { HomeHero } from './HomeHero';
 import { HomeLatest } from './HomeLatest';
 import { HomePicks } from './HomePicks';
@@ -20,6 +20,7 @@ export function ParentViewComponent() {
           <CatTower className="right-[6%]" />
           <CatBox className="left-[8%]" />
           <YarnBall className="left-[42%]" />
+          <CatCushion className="left-1/2" />
         </WalkingCats>
       </div>
       <div className="pt-6 md:pt-8 lg:pt-10">

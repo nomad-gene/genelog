@@ -12,6 +12,26 @@
   clip-path: inset(0 0 25% 0);
 }
 
+/* Loafing: paws tucked under, body settled down, tail still */
+.cat[data-pose] .paws {
+  visibility: hidden;
+}
+
+.cat[data-pose] .body,
+.cat[data-pose] .tail {
+  translate: 0 2px;
+}
+
+/* z's rise from the head, which is on the side the cat faces */
+.zzz {
+  left: calc(50% + 12px * var(--facing, 1));
+}
+
+/* Napping: eyes shut */
+.cat[data-pose='sleep'] .eyes {
+  visibility: hidden;
+}
+
 /* Purring: eyes shut */
 .cat[data-mood='purr'] .eyes {
   visibility: hidden;
@@ -70,6 +90,15 @@
     animation: peek 1.8s ease-in-out infinite alternate;
   }
 
+  .cat[data-pose] .tail {
+    animation: none;
+  }
+
+  .cat[data-pose='sleep'] .zzz {
+    animation: zzz 2.4s ease-out infinite;
+    animation-delay: calc(var(--z) * 0.8s);
+  }
+
   .cat[data-mood='purr'] .tail {
     animation-duration: 0.35s;
   }
@@ -123,6 +152,20 @@
   }
   70% {
     transform: rotate(-3deg);
+  }
+}
+
+@keyframes zzz {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.8);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(8px * var(--facing, 1)), -14px) scale(1.2);
   }
 }
 

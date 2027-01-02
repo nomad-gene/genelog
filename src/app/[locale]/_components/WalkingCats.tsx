@@ -79,6 +79,16 @@ export function WalkingCats({
               />
             </g>
           </svg>
+          {/* Floating z's while napping */}
+          {['z', 'z', 'Z'].map((letter, z) => (
+            <span
+              key={z}
+              style={{ '--z': z } as CSSProperties}
+              className={`${styles.zzz} absolute -top-2 font-mono text-[10px] text-muted opacity-0`}
+            >
+              {letter}
+            </span>
+          ))}
           <span
             data-pop="heart"
             className="absolute -top-2 text-accent opacity-0"

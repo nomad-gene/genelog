@@ -13,13 +13,13 @@ const PIXEL = {
 /**
  * Pixel cat tower
  * Server Component
- * @returns A two-level scratching tower with a dangling toy; cats come to scratch it
+ * @returns A two-level scratching tower with a dangling toy; cats scratch it or climb to its shelves
  */
 export function CatTower({ className = '' }: { className?: string }) {
   return (
     <svg
       {...PIXEL}
-      data-spot="scratch"
+      data-spot="tower"
       viewBox="0 0 22 26"
       className={`absolute bottom-0 h-11 origin-bottom md:h-[52px] ${className}`}
     >
@@ -41,6 +41,7 @@ export function CatTower({ className = '' }: { className?: string }) {
  * Pixel yarn ball
  * Server Component
  * @returns A ball of yarn with a loose thread; cats bat it and chase it as it rolls
+ * (stacked like the box, and after it, so it rolls in front of the box rather than behind)
  */
 export function YarnBall({ className = '' }: { className?: string }) {
   return (
@@ -48,7 +49,7 @@ export function YarnBall({ className = '' }: { className?: string }) {
       {...PIXEL}
       data-spot="yarn"
       viewBox="0 0 12 7"
-      className={`absolute bottom-0 h-3.5 md:h-4 ${className}`}
+      className={`absolute bottom-0 z-10 h-3.5 md:h-4 ${className}`}
     >
       <g fill="#f472b6">
         <path d="M2 0H5V1H6V2H7V5H6V6H5V7H2V6H1V5H0V2H1V1H2Z" />
@@ -99,6 +100,30 @@ export function CatBox({ className = '' }: { className?: string }) {
       <path d="M0 2H24V6H0Z" fill="#c8a16a" />
       <path d="M1 2H23V3H1Z" fill="#000" opacity=".25" />
       <path d="M10 3.5H14V4.5H10Z" fill="#000" opacity=".15" />
+    </svg>
+  );
+}
+
+/**
+ * Pixel floor cushion
+ * Server Component
+ * @returns A round cushion; a cat steps onto it to loaf and nap
+ */
+export function CatCushion({ className = '' }: { className?: string }) {
+  return (
+    <svg
+      {...PIXEL}
+      data-spot="nap"
+      viewBox="0 0 26 5"
+      className={`absolute bottom-0 h-2 md:h-2.5 ${className}`}
+    >
+      <path
+        d="M3 0H23V1H25V4H24V5H2V4H1V1H3Z"
+        fill="var(--accent)"
+        opacity=".55"
+      />
+      <path d="M3 1H23V2H3Z" fill="#fff" opacity=".35" />
+      <path d="M12 2H14V3H12Z" fill="var(--accent)" />
     </svg>
   );
 }

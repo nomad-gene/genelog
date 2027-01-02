@@ -4,8 +4,11 @@ import { useEffect, useRef } from 'react';
 import type { MouseEvent } from 'react';
 import { between, catReaction, pickOne, TAP_STREAK_MS } from '@/lib/cats';
 
-/** Things a cat can go and do at a scenery piece (`data-spot` on the piece) */
-type SpotKind = 'scratch' | 'box' | 'yarn';
+/**
+ * Things a cat can go and do at a scenery piece. The piece's `data-spot` is
+ * `box`, `yarn`, `nap` (a cushion) or `tower`; a tower is either scratched or climbed
+ */
+type SpotKind = 'scratch' | 'climb' | 'box' | 'yarn' | 'nap';
 
 type Plan = {
   spot: HTMLElement;
@@ -41,6 +44,12 @@ type Cat = {
   bats: number;
   /** The yarn ball the cat will chase once it stops rolling */
   chasing: HTMLElement | null;
+  /** Climbing: 1 on the lower shelf, 2 on the top shelf, 3 jumping down */
+  stage: number;
+  /** Offset from the cat's spot on the floor while up the tower */
+  perch: { x: number; y: number } | null;
+  /** Will loaf and nap on the top shelf before coming down */
+  sleepy: boolean;
 };
 
 /** Words the cats say, in the reader's language */
@@ -62,6 +71,11 @@ const SCRATCH_TIME = 2400;
 const BOX_MIN = 4000;
 const BOX_MAX = 7500;
 const BAT_TIME = 450;
+const HOP_TIME = 460;
+/** Shelves of the tower, in its 22×26 viewBox units: center x and top y */
+const LOWER_SHELF = { x: 15.5, y: 13 };
+const TOP_SHELF = { x: 5.5, y: 4 };
+const TOWER_HEIGHT = 26;
 const ROLL_TIME = 900;
 
 function prefersReducedMotion() {
@@ -107,7 +121,20 @@ function leave(cat: Cat) {
   if (cat.action) delete cat.action.spot.dataset.busy;
   cat.action = null;
   cat.bats = 0;
+  cat.stage = 0;
+  cat.sleepy = false;
   delete cat.el.dataset.action;
+  delete cat.el.dataset.pose;
+  // Called down from the tower: drop straight back to its spot on the floor
+  if (cat.perch) {
+    const { x, y } = cat.perch;
+    cat.perch = null;
+    cat.el.style.translate = '';
+    cat.el.animate(
+      { translate: [`${x}px ${y}px`, '0 0'] },
+      { duration: 320, easing: 'ease-in' },
+    );
+  }
 }
 
 /** Free everything a cat holds */
@@ -145,7 +172,13 @@ function rollYarn(track: HTMLElement, yarn: HTMLElement, direction: number) {
  * @returns Track position (0–1) to walk to
  */
 function planSpot(track: HTMLElement, cat: Cat, spot: HTMLElement) {
-  const kind = spot.dataset.spot as SpotKind;
+  const type = spot.dataset.spot;
+  const kind: SpotKind =
+    type === 'tower'
+      ? Math.random() < 0.55
+        ? 'climb'
+        : 'scratch'
+      : (type as SpotKind);
   const area = track.getBoundingClientRect();
   const box = spot.getBoundingClientRect();
   const width = cat.el.offsetWidth;
@@ -154,8 +187,8 @@ function planSpot(track: HTMLElement, cat: Cat, spot: HTMLElement) {
   const fromLeft = cat.position * distance + width / 2 < left + box.width / 2;
   let x: number;
   let facing: number;
-  if (kind === 'box') {
-    // Sit in the middle of the box
+  if (kind === 'box' || kind === 'nap') {
+    // Sit in the middle of the box or cushion
     x = left + (box.width - width) / 2;
     facing = Math.random() < 0.5 ? 1 : -1;
   } else {
@@ -209,6 +242,9 @@ export function useWalkingCats(count: number, lines: CatLines) {
               tapAt: 0,
               bats: 0,
               chasing: null,
+              stage: 0,
+              perch: null,
+              sleepy: false,
             },
           ]
         : [],
@@ -233,6 +269,77 @@ export function useWalkingCats(count: number, lines: CatLines) {
       cat.target = planSpot(track, cat, pickOne(spots));
     }
 
+    /** Jump to an offset from the cat's floor spot, along an arc, and stay there */
+    function hopTo(cat: Cat, x: number, y: number) {
+      const from = cat.perch ?? { x: 0, y: 0 };
+      const peak = Math.min(from.y, y) - 14;
+      cat.el.style.setProperty('--facing', String(x >= from.x ? 1 : -1));
+      cat.el.animate(
+        [
+          { translate: `${from.x}px ${from.y}px` },
+          { translate: `${(from.x + x) / 2}px ${peak}px`, offset: 0.45 },
+          { translate: `${x}px ${y}px` },
+        ],
+        { duration: HOP_TIME, easing: 'ease-out' },
+      );
+      cat.el.style.translate = `${x}px ${y}px`;
+      cat.perch = { x, y };
+    }
+
+    /** Offset that puts the cat on a tower shelf */
+    function shelfOffset(cat: Cat, tower: Element, shelf: typeof TOP_SHELF) {
+      const area = track.getBoundingClientRect();
+      const box = tower.getBoundingClientRect();
+      const unit = box.height / TOWER_HEIGHT;
+      const center = cat.position * distance + cat.el.offsetWidth / 2;
+      return {
+        x: box.left - area.left + shelf.x * unit - center,
+        y: -(TOWER_HEIGHT - shelf.y) * unit,
+      };
+    }
+
+    /** Next step up (or down) the tower */
+    function climb(cat: Cat, now: number) {
+      const tower = cat.action!.spot;
+      if (cat.stage === 1 && Math.random() < 0.7) {
+        cat.stage = 2;
+        cat.sleepy = Math.random() < 0.6;
+        const { x, y } = shelfOffset(cat, tower, TOP_SHELF);
+        hopTo(cat, x, y);
+        cat.actionUntil =
+          now + HOP_TIME + (cat.sleepy ? 800 : between(3500, 7000));
+      } else if (cat.stage === 2 && cat.sleepy) {
+        // On the top shelf: tuck into a loaf, doze off, then wake up
+        nap(cat, now);
+      } else if (cat.stage < 3) {
+        // Jump down to the floor on a random side of the tower
+        cat.stage = 3;
+        delete cat.el.dataset.pose;
+        const area = track.getBoundingClientRect();
+        const box = tower.getBoundingClientRect();
+        const width = cat.el.offsetWidth;
+        const side =
+          Math.random() < 0.5
+            ? box.left - area.left - width * 0.9
+            : box.right - area.left - width * 0.1;
+        const landing = Math.max(0, Math.min(distance, side));
+        hopTo(cat, landing - cat.position * distance, 0);
+        cat.actionUntil = now + HOP_TIME;
+      } else {
+        // Landed: fold the offset back into the floor position
+        cat.position = Math.max(
+          0,
+          Math.min(1, cat.position + cat.perch!.x / distance),
+        );
+        cat.perch = null;
+        cat.el.style.translate = '';
+        place(cat);
+        leave(cat);
+        cat.restUntil = now + between(REST_MIN, REST_MAX) / 2;
+        pickTarget(cat);
+      }
+    }
+
     function arrive(cat: Cat, now: number) {
       const plan = cat.plan!;
       cat.plan = null;
@@ -245,6 +352,16 @@ export function useWalkingCats(count: number, lines: CatLines) {
       } else if (plan.kind === 'yarn') {
         cat.actionUntil = now + BAT_TIME;
         if (cat.bats <= 0) cat.bats = Math.ceil(between(0, 3));
+      } else if (plan.kind === 'nap') {
+        // Step up onto the cushion; the nap itself runs in `nap`
+        cat.sleepy = true;
+        hopTo(cat, 0, -plan.spot.getBoundingClientRect().height * 0.7);
+        cat.actionUntil = now + HOP_TIME;
+      } else if (plan.kind === 'climb') {
+        cat.stage = 1;
+        const { x, y } = shelfOffset(cat, plan.spot, LOWER_SHELF);
+        hopTo(cat, x, y);
+        cat.actionUntil = now + HOP_TIME + between(1500, 3000);
       } else {
         cat.actionUntil = now + SCRATCH_TIME;
         plan.spot.animate(
@@ -254,9 +371,42 @@ export function useWalkingCats(count: number, lines: CatLines) {
       }
     }
 
+    /**
+     * Loaf, doze off, wake up; on the top shelf and on the cushion
+     * @returns Whether the nap is over
+     */
+    function nap(cat: Cat, now: number) {
+      const pose = cat.el.dataset.pose;
+      if (!cat.sleepy) return true;
+      if (!pose) {
+        cat.el.dataset.pose = 'loaf';
+        cat.actionUntil = now + between(1500, 3000);
+      } else if (pose === 'loaf') {
+        cat.el.dataset.pose = 'sleep';
+        cat.actionUntil = now + between(7000, 13000);
+      } else {
+        delete cat.el.dataset.pose;
+        cat.sleepy = false;
+        cat.actionUntil = now + 900;
+      }
+      return false;
+    }
+
     /** While at a spot: chew on the box now and then, then leave (hopping out of a box) */
     function stay(cat: Cat, now: number) {
       const action = cat.action!;
+      if (action.kind === 'climb') {
+        if (now >= cat.actionUntil) climb(cat, now);
+        return;
+      }
+      if (action.kind === 'nap') {
+        if (now < cat.actionUntil || !nap(cat, now)) return;
+        // Awake: step off the cushion and wander again
+        leave(cat);
+        cat.restUntil = now + between(REST_MIN, REST_MAX) / 2;
+        pickTarget(cat);
+        return;
+      }
       if (action.kind === 'yarn' && now >= cat.actionUntil) {
         // Bat the ball, then chase it while still interested
         rollYarn(track, action.spot, action.facing);
@@ -499,6 +649,12 @@ export function useWalkingCats(count: number, lines: CatLines) {
       );
     }
     const now = performance.now();
+    // A tap wakes a loafing or napping cat; it stretches and soon comes down
+    if (cat.el.dataset.pose) {
+      delete cat.el.dataset.pose;
+      cat.sleepy = false;
+      cat.actionUntil = now + 1200;
+    }
     cat.taps = now - cat.tapAt < TAP_STREAK_MS ? cat.taps + 1 : 1;
     cat.tapAt = now;
     const reaction = catReaction(cat.taps);
@@ -512,7 +668,12 @@ export function useWalkingCats(count: number, lines: CatLines) {
             { translate: inBox ? '0 -4px' : '0 -19px' },
             { translate: '0 0' },
           ],
-          { duration: inBox ? 360 : 480, easing: 'ease-in-out' },
+          // Added on top, so a cat up the tower hops from its shelf
+          {
+            duration: inBox ? 360 : 480,
+            easing: 'ease-in-out',
+            composite: 'add',
+          },
         );
       }
       pop(cat.el, 'heart');
