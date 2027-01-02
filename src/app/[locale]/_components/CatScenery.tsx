@@ -19,7 +19,7 @@ export function CatTower({ className = '' }: { className?: string }) {
   return (
     <svg
       {...PIXEL}
-      data-scratch
+      data-spot="scratch"
       viewBox="0 0 22 26"
       className={`absolute bottom-0 h-11 origin-bottom md:h-[52px] ${className}`}
     >
@@ -84,20 +84,20 @@ export function FoodBowl({ className = '' }: { className?: string }) {
 /**
  * Pixel cardboard box
  * Server Component
- * @returns An open box; cats come to scratch it
+ * @returns An open box, wider than a cat; a cat sits in it with only its head showing
  */
 export function CatBox({ className = '' }: { className?: string }) {
   return (
     <svg
       {...PIXEL}
-      data-scratch
-      viewBox="0 0 14 10"
-      className={`absolute bottom-0 h-5 origin-bottom md:h-6 ${className}`}
+      data-spot="box"
+      viewBox="0 0 24 6"
+      className={`absolute bottom-0 z-10 h-[15px] origin-bottom md:h-[18px] ${className}`}
     >
-      <path d="M0 3H14V10H0Z" fill="#c8a16a" />
-      <path d="M0 0H3V3H0ZM11 0H14V3H11Z" fill="#a8824e" />
-      <path d="M1 3H13V4H1Z" fill="#000" opacity=".25" />
-      <path d="M6 6H8V7H6Z" fill="#000" opacity=".15" />
+      <path d="M0 0H3V2H0ZM21 0H24V2H21Z" fill="#a8824e" />
+      <path d="M0 2H24V6H0Z" fill="#c8a16a" />
+      <path d="M1 2H23V3H1Z" fill="#000" opacity=".25" />
+      <path d="M10 3.5H14V4.5H10Z" fill="#000" opacity=".15" />
     </svg>
   );
 }

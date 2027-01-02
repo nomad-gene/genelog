@@ -6,7 +6,11 @@
   },
   "Common": {
     "playWithCat": "Play with the cats",
-    "meow": "meow",
+    "catLines": {
+      "meow": ["meow", "mew", "mrrp", "meow?", "mya"],
+      "purr": "purr…",
+      "hiss": "hiss!"
+    },
     "postCount": "{count, plural, one {# post} other {# posts}}",
     "parts": "{count, plural, one {# part} other {# parts}}",
     "minutes": "{minutes} min",

@@ -6,7 +6,11 @@
   },
   "Common": {
     "playWithCat": "고양이들과 놀기",
-    "meow": "야옹",
+    "catLines": {
+      "meow": ["야옹", "냐앙", "미야옹", "냥?", "먀"],
+      "purr": "골골골…",
+      "hiss": "하악!"
+    },
     "postCount": "{count}개의 글",
     "parts": "{count}편",
     "minutes": "{minutes}분",

@@ -11,7 +11,7 @@ const BOW_TIES = ['#e5484d', '#3b82f6', '#f5b400', '#22a06b', '#a855f7'];
 /**
  * Pixel cats strip
  * Client Component
- * @returns A track with scenery where cats wander, come to a click and hop when clicked
+ * @returns A track with scenery where cats wander and play, come to a click and react to taps
  */
 export function WalkingCats({
   count = 1,
@@ -25,7 +25,11 @@ export function WalkingCats({
   children?: ReactNode;
 }) {
   const t = useTranslations('Common');
-  const { trackRef, setCat, interact } = useWalkingCats(count);
+  const { trackRef, setCat, interact } = useWalkingCats(count, {
+    meow: t.raw('catLines.meow') as string[],
+    purr: t('catLines.purr'),
+    hiss: t('catLines.hiss'),
+  });
 
   return (
     <button
@@ -42,7 +46,7 @@ export function WalkingCats({
           ref={setCat(index)}
           aria-hidden="true"
           style={{ '--delay': `${-index * 0.7}s` } as CSSProperties}
-          className={`${styles.cat} absolute bottom-0 left-0 flex h-full w-11 items-end justify-center md:w-[46px]`}
+          className={`${styles.cat} absolute bottom-0 left-0 z-20 flex h-full w-11 items-end justify-center md:w-[46px]`}
         >
           <svg
             viewBox="0 0 23 16"
@@ -61,7 +65,7 @@ export function WalkingCats({
                 d="M10 12H12V15H13V16H11ZM17 12H19V15H20V16H18Z"
               />
             </g>
-            <g className={styles.body}>
+            <g data-part="body" className={styles.body}>
               <path d="M6 13V9H8V8H14V3H15V1H16V2H17V4H19V3H20V2H21V6H22V10H20V11H19V14H7V13Z" />
               <g fill={BOW_TIES[(index + colorOffset) % BOW_TIES.length]}>
                 <path d="M14 10H15V11H16V12H15V13H14ZM19 10H18V11H17V12H18V13H19Z" />
@@ -82,11 +86,9 @@ export function WalkingCats({
             ♥
           </span>
           <span
-            data-pop="meow"
-            className="absolute -top-5 rounded-full border border-line bg-background px-1.5 font-mono text-[10px] leading-4 whitespace-nowrap text-muted opacity-0"
-          >
-            {t('meow')}
-          </span>
+            data-pop="bubble"
+            className="absolute -top-5 rounded-full border border-line bg-background px-1.5 font-mono text-[10px] leading-4 whitespace-nowrap text-muted opacity-0 data-[mood=hiss]:border-[#e5484d] data-[mood=hiss]:font-bold data-[mood=hiss]:text-[#e5484d] data-[mood=purr]:border-[#f472b6] data-[mood=purr]:text-[#db2777]"
+          />
         </span>
       ))}
     </button>

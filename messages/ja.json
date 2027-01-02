@@ -6,7 +6,11 @@
   },
   "Common": {
     "playWithCat": "猫たちと遊ぶ",
-    "meow": "にゃー",
+    "catLines": {
+      "meow": ["にゃー", "にゃん", "みゃお", "にゃ？", "みゃ"],
+      "purr": "ゴロゴロ…",
+      "hiss": "シャー！"
+    },
     "postCount": "{count}件の記事",
     "parts": "{count}本",
     "minutes": "{minutes}分",

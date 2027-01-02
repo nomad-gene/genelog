@@ -2,6 +2,21 @@
   transform: scaleX(var(--facing, 1));
 }
 
+/* In a box: drop behind the box so only the head shows over its front */
+.cat[data-action='box'] {
+  z-index: 0;
+}
+
+/* Cut off everything the box front should hide, so no paw or belly slips out under it */
+.cat[data-action='box'] svg {
+  clip-path: inset(0 0 25% 0);
+}
+
+/* Purring: eyes shut */
+.cat[data-mood='purr'] .eyes {
+  visibility: hidden;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .tail {
     transform-origin: 7px 10px;
@@ -38,6 +53,15 @@
   .cat[data-action='scratch'] .body {
     transform-origin: 14px 14px;
     animation: lean 0.32s ease-in-out infinite alternate;
+  }
+
+  /* In a box: the head bobs while looking around */
+  .cat[data-action='box'] .body {
+    animation: peek 1.8s ease-in-out infinite alternate;
+  }
+
+  .cat[data-mood='purr'] .tail {
+    animation-duration: 0.35s;
   }
 }
 
@@ -80,6 +104,15 @@
   }
   to {
     transform: rotate(-7deg) translateX(0.5px);
+  }
+}
+
+@keyframes peek {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(1px);
   }
 }
 
