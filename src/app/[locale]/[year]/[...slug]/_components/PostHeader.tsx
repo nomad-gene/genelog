@@ -12,11 +12,11 @@ type PostHeaderProps = {
 /**
  * Post header
  * Server Component
- * @returns Category path, title, description, date, reading time and tags
+ * @returns Category path, title, description, date, reading time, tags and the untranslated notice
  */
 export function PostHeader({ year, slug }: PostHeaderProps) {
   const t = useTranslations('Post');
-  const { post, categoryCrumbs, tagHref } = usePost(year, slug);
+  const { post, categoryCrumbs, tagHref, originalOnly } = usePost(year, slug);
   const { langAttr } = usePostLang(post.lang);
 
   return (
@@ -76,6 +76,21 @@ export function PostHeader({ year, slug }: PostHeaderProps) {
           </ul>
         ) : null}
       </div>
+
+      {originalOnly ? (
+        <p
+          role="note"
+          className="mt-6 flex items-center gap-2.5 rounded-xl border border-dashed border-line px-5 py-3.5 text-sm text-muted"
+        >
+          <span
+            aria-hidden="true"
+            className="rounded-md border border-line px-1.5 py-0.5 font-mono text-[11px] leading-none"
+          >
+            KO
+          </span>
+          {t('originalOnly')}
+        </p>
+      ) : null}
     </header>
   );
 }

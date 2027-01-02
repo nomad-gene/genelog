@@ -1,7 +1,6 @@
 import { CategorySidebar } from '@/components/category/CategorySidebar';
 import { PostsHeader } from './PostsHeader';
 import { PostsList } from './PostsList';
-import { PostsNav } from './PostsNav';
 import { PostsPagination } from './PostsPagination';
 
 type ParentViewComponentProps = {
@@ -18,7 +17,6 @@ export function ParentViewComponent({ page }: ParentViewComponentProps) {
     <div className="mx-auto w-full max-w-6xl flex-1 px-6 pt-16 pb-24">
       <CategorySidebar mobileBlock={false}>
         <PostsHeader page={page} />
-        <PostsNav />
         <PostsList page={page} />
         <PostsPagination page={page} />
       </CategorySidebar>

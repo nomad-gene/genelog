@@ -1,16 +1,16 @@
 'use client';
 
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { BottomSheet } from '@/components/BottomSheet';
 import { useLocaleSwitcher } from '@/hooks/useLocaleSwitcher';
 import { useLogoOrbit } from '@/hooks/useLogoOrbit';
-import { useMainNav } from '@/hooks/useMainNav';
 import { usePopover } from '@/hooks/usePopover';
 import { useScrollHeader } from '@/hooks/useScrollHeader';
 import { useThemeSettings } from '@/hooks/useThemeSettings';
 import { useTweaks } from '@/hooks/useTweaks';
-import { Link } from '@/i18n/navigation';
+import { Link, usePathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { PATH } from '@/lib/paths';
 import { SITE_CONFIG } from '@/lib/site';
@@ -64,6 +64,13 @@ function LayoutLogo() {
   );
 }
 
+const NAV_LINKS = [
+  { href: PATH.pages, label: 'Posts' },
+  { href: PATH.series, label: 'Series' },
+  { href: PATH.archive, label: 'Archive' },
+  { href: PATH.about, label: 'About' },
+];
+
 /**
  * Main navigation
  * Client Component
@@ -71,8 +78,15 @@ function LayoutLogo() {
  */
 function LayoutNav() {
   const t = useTranslations('Header');
-  const { links, pathname, locale, menuRef, openMenu, closeMenu } =
-    useMainNav();
+  const pathname = usePathname();
+  const locale = useLocale();
+  const menuRef = useRef<HTMLDialogElement>(null);
+  const closeMenu = () => menuRef.current?.close();
+  const links = NAV_LINKS.map((item) => ({
+    ...item,
+    // A section stays active on its child pages (/series/foo)
+    active: pathname === item.href || pathname.startsWith(`${item.href}/`),
+  }));
 
   return (
     <>
@@ -100,7 +114,7 @@ function LayoutNav() {
         type="button"
         aria-label={t('openMenu')}
         aria-haspopup="dialog"
-        onClick={openMenu}
+        onClick={() => menuRef.current?.showModal()}
         className="grid size-11 place-items-center rounded-lg text-muted hover:bg-soft md:hidden"
       >
         <svg

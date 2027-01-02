@@ -10,7 +10,6 @@ import { SITE_CONFIG } from '@/lib/site';
 import { TWEAKS_SCRIPT } from '@/lib/tweaks';
 import { LayoutBackdrop } from './_components/LayoutBackdrop';
 import { LayoutFooter } from './_components/LayoutFooter';
-import { LayoutGrain } from './_components/LayoutGrain';
 import { LayoutHeader } from './_components/LayoutHeader';
 import './globals.css';
 
@@ -72,7 +71,6 @@ export default async function LocaleLayout({
             <LayoutHeader />
             <main className="flex flex-1 flex-col">{children}</main>
             <LayoutFooter />
-            <LayoutGrain />
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>

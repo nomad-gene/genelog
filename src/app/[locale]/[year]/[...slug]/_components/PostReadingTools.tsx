@@ -1,10 +1,11 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import { BottomSheet } from '@/components/BottomSheet';
 import type { TocItem } from '@/lib/mdx';
-import { usePostReadingTools } from '../_hooks/usePostReadingTools';
+import { usePostToc } from '../_hooks/usePostToc';
+import { useReadingPosition } from '../_hooks/useReadingPosition';
 import { PostTocLinks } from './PostTocLinks';
 
 type PostReadingToolsProps = { items: TocItem[]; children: ReactNode };
@@ -16,23 +17,16 @@ type PostReadingToolsProps = { items: TocItem[]; children: ReactNode };
  */
 export function PostReadingTools({ items, children }: PostReadingToolsProps) {
   const t = useTranslations('Post');
-  const {
-    hasToc,
-    activeId,
-    activeText,
-    reading,
-    saved,
-    resume,
-    dismiss,
-    sheetRef,
-    openSheet,
-    closeSheet,
-  } = usePostReadingTools(items);
+  const sheetRef = useRef<HTMLDialogElement>(null);
+  const { reading, saved, resume, dismiss } = useReadingPosition();
+  const activeId = usePostToc(items.map((item) => item.id));
+  const activeText = items.find((item) => item.id === activeId)?.text;
+  const hasToc = items.length > 0;
 
   return (
     <>
       <div className="max-w-[46rem] min-w-0">
-        {saved && (
+        {saved !== null && (
           <div className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-1/2 z-20 flex -translate-x-1/2 items-center rounded-full border border-line bg-card text-sm whitespace-nowrap shadow-lg">
             <button
               type="button"
@@ -85,7 +79,7 @@ export function PostReadingTools({ items, children }: PostReadingToolsProps) {
           {reading && (
             <button
               type="button"
-              onClick={openSheet}
+              onClick={() => sheetRef.current?.showModal()}
               aria-haspopup="dialog"
               className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 z-20 flex h-11 max-w-[calc(100vw-6rem)] items-center gap-2 rounded-full border border-line bg-card px-4 text-sm shadow-sm lg:hidden"
             >
@@ -104,7 +98,7 @@ export function PostReadingTools({ items, children }: PostReadingToolsProps) {
             <PostTocLinks
               items={items}
               activeId={activeId}
-              onNavigate={closeSheet}
+              onNavigate={() => sheetRef.current?.close()}
             />
           </BottomSheet>
         </>
